@@ -55,6 +55,20 @@ is written in Lean changes nothing about it: Lean is the programming language
 here, and its kernel has not checked the interpreter or any proof in the
 lessons. Lesson 30 is about this difference.
 
+## At the command line
+
+The same WebAssembly runs in Node, without Lean or a browser:
+
+    curl -sSfL https://github.com/sgoguen/bobj/releases/download/cli-latest/bobj-cli.tar.gz | tar xz
+    node bobj-cli/bobj.cjs file.bob          # or standard input
+    node bobj-cli/bobj.cjs --json file.bob   # with every rewriting step
+
+The status is 0 when all went well, 1 when BOBJ reported an error and 2 when it
+could not run. The workflow replaces this release with every build of `master`.
+Here, `web/pack.sh` makes the archive after `web/build.sh`, and
+`web/cli-test.sh` tries it. The limits below hold here too; the native program
+in `../lean` nests deeper.
+
 ## Building
 
 It needs Lean, at the version in `lean/lean-toolchain`, Emscripten 4.0.9 or
@@ -70,6 +84,7 @@ Intermediate files go to `web/.work`, or to `$BOBJ_WEB_WORK`.
 | `modules.py` | lists the core modules to compile |
 | `library.py` | packs the lessons into `library.json` |
 | `oracle.py` | records the answers of the Java version |
+| `cli.cjs`, `pack.sh`, `cli-test.sh` | the command line version, its archive and its test |
 | `site/` | the page, its script, the output panel and the worker that runs the interpreter |
 | `editor/` | the CodeMirror 6 bundle |
 
