@@ -420,13 +420,14 @@ partial def instanceBy1 (m : ModId) (mods : Array ModId) (nots : Array (Option S
     modRec fun r => { r with instDepth := r.instDepth + 1 }
     let envs ← IO.mkRef newenv
     for mn in me.protects do
-      let (tmp, v) ← getModule mn envs oldenv
-      let mut v := v
+      let (tmp, v0) ← getModule mn envs oldenv
+      let mut v := v0
       for w in pviews do v ← imgView w v
       pviews := pviews.push v
       result ← imgModule v result
       importModule result tmp
-      parts := parts.push (mn, v, tmp)
+      -- for the reader: as the part was made, not what the earlier parts left to do
+      parts := parts.push (mn, v0, tmp)
     modRec fun r => { r with instDepth := r.instDepth - 1 }
   for i in [0:mods.size] do
     let p := paramOf i

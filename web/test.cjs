@@ -64,6 +64,11 @@ process.on("unhandledRejection", (e) => { console.error(String(e?.stack || e)); 
     const made = rest().map((s) => JSON.parse(s)).find((i) => i.key === "make").insts.at(-1), got = made.parts.filter((p) => p.a).map((p) => p.a + ": " + p.maps.map((m) => m[2]).join(" = ")).join("; ");
     const want = "B: sum(0) + sum(0) = 0 * (s 0); H: sum(x) + sum(x) = x * (s x); C: sum(s x) + sum(s x) = (s x) * (s (s x))";
     if (got !== want) { failed++; console.log("FAIL the copies made by SCHEME: " + got); }
+    // Names given by the first argument must show in all three, not only in the first.
+    source(files.find((f) => f.name === "35a-paper").text);
+    const terms = rest().map((s) => JSON.parse(s)).find((i) => i.key === "make").insts.at(-1).parts.filter((p) => p.a)
+      .map((p) => p.maps.find((m) => m[1] === "Term")?.[2]).join(" ");
+    if (terms !== "Nat Nat Nat") { failed++; console.log("FAIL the sort Term in the copies: " + terms); }
   }
   console.log(`${files.length} lessons, ${total} items, ${failed} problems`);
   process.exit(failed ? 1 : 0);
