@@ -1,0 +1,1 @@
+obj A is sort S . ops a b : -> S . op _+_ : S S -> S . vars X Y Z : S . eq X + Y + Z = a . end

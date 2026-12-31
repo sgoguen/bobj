@@ -1,0 +1,28 @@
+bth STREAM[X :: TRIV] is sort Stream .
+  op head_ : Stream -> Elt .
+  op tail_ : Stream -> Stream .
+  op _&_ : Elt Stream -> Stream .
+  ops odd even : Stream -> Stream .
+  op zip : Stream Stream -> Stream .
+  var E : Elt . vars S S' : Stream .
+  eq head (E & S) = E .
+  eq tail (E & S) = S .
+  eq head odd(S) = head S .
+  eq tail odd(S) = odd(tail tail S) .
+  eq even(S) = odd(tail S) .
+  eq head zip(S, S') = head S .
+  eq tail zip(S, S') = zip(S', tail S) .
+end
+show cobasis .
+cred head S == head S .
+cred S == S .
+set trace on .
+cred zip(odd(S), even(S)) == S .
+red head zip(S, S) .
+set trace off .
+set cred trace off .
+cred odd(S) == even(S) .
+cred zip(S, S') == zip(S', S) .
+cred head S == head S .
+red head S == head S .
+cred head S .

@@ -1,0 +1,10 @@
+name = "bobj"
+version = "0.1.0"
+defaultTargets = ["bobj"]
+
+[[lean_lib]]
+name = "Bobj"
+
+[[lean_exe]]
+name = "bobj"
+root = "Main"

@@ -1,0 +1,15 @@
+obj A is
+  sort S .
+  ops a b : -> S .
+  op f : S -> S .
+  op a : -> S .
+  vars X Y : S .
+  eq f(X) = Y .
+  cq f(a) = b if X == a .
+  eq X = a .
+  cq f(b) = a .
+  [one] eq f(f(X)) = X .
+end
+show .
+red f(f(b)) .
+red f(c) .
