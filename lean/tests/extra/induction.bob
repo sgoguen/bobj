@@ -1,0 +1,61 @@
+***> the induction scheme of Goguen and Lin, with curried parameters
+obj NAT is sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [assoc comm prec 40] .
+  op _*_ : Nat Nat -> Nat [assoc comm prec 20] .
+  vars M N : Nat .
+  eq 0 + M = M .
+  eq s M + N = s(M + N) .
+  eq 0 * M = 0 .
+  eq s M * N = M * N + N .
+  op sum : Nat -> Nat .
+  eq sum(0) = 0 .
+  eq sum(s M) = s M + sum(M) .
+end
+th NIND is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+end
+th TERM[N :: NIND] is
+  op x : -> Nat .
+end
+th GOAL[N :: NIND][X :: TERM[N]] is
+  ops l r : -> Nat .
+end
+th SCHEME[N :: NIND, G :: GOAL[N]] is
+  pr TERM[N] .
+  pr B is G[view to TERM[N] is op x to 0 . end] .
+  pr H is G[view to TERM[N] is op x to x . end] .
+  pr C is G[view to TERM[N] is op x to s x . end] .
+  let base = l.B == r.B .
+  eq l.H = r.H .
+  let step = l.C == r.C .
+  let proof = base and step .
+end
+
+view NINDV from NIND to NAT is
+  sort Nat to Nat .
+end
+view SUMV from GOAL[NINDV] to GOAL[NINDV] is
+  op l to sum(x) + sum(x) .
+  op r to x * s x .
+end
+make SUM-PROOF is SCHEME[NINDV, SUMV] end
+red l.B .
+red l.C .
+red base .
+set trace on .
+red proof .
+set trace off .
+view BADV from GOAL[NINDV] to GOAL[NINDV] is
+  op l to sum(x) + sum(x) .
+  op r to x * x .
+end
+make BAD-PROOF is SCHEME[NINDV, BADV] end
+red base .
+red step .
+red proof .
+show GOAL[NINDV] .
+red in GOAL[NINDV][(s 0).NAT] : l .

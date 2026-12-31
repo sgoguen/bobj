@@ -281,6 +281,29 @@ def composeViews (v w : ViewId) : M ViewId := do
   for (a, b) in d.trans do addTrans r a (← imgTerm e sm b)
   return r
 
+/-- `Module.getView(from, to)`: for two views with one source, the view from
+the target of the first to the target of the second. -/
+def viewBetween (v w : ViewId) : M ViewId := do
+  let d ← getView v
+  let e ← getView w
+  let tn ← modName e.target
+  let r ← newView tn.str d.target e.target
+  let src ← getMod d.source
+  let bad := do fail .view s!"failed to create a view from {← modName d.target} to {tn}"
+  for a in src.sorts do
+    match d.sortOf a, e.sortOf a with
+    | some x, some y => addSortMap r x y
+    | _, _ => bad
+  let tgt ← getMod e.target
+  for o in src.ops do
+    let some x := d.opOf o | bad
+    match e.opOf o with
+    | some y => addOpMap r x y
+    | none =>
+      if !o.isConst then bad
+      if let some t ← tryOpt (do imgTerm e tgt (← mk0 o)) then addTrans r (← mk0 x) t
+  return r
+
 def viewStr (v : ViewId) (depth : Nat := 0) : M String := do
   let rec go (v : ViewId) (fuel : Nat) : M String := do
     let d ← getView v
@@ -539,7 +562,15 @@ partial def getInstance (main : MName) (args : List MArg) (newenv : IO.Ref Bindi
     let (nm, nv) ← getModule (← modName om) newenv oldenv
     let nm ← cloneMod nm
     views := views.push (← renameView nv "")
-    let nv ← composeViews ov nv
+    let mut nm := nm
+    let mut nv ← composeViews ov nv
+    if let (some p, some q) := ((← getMod oldM).paraMods[i]?, (← getMod newM).paraMods[i]?) then
+      let pn ← modName p
+      if pn != (← modName q) then
+        -- the parameter itself has changed, by an earlier group of arguments
+        let (_, w) ← getModule pn newenv oldenv
+        nv ← viewBetween w nv
+        nm ← cloneMod (← getView nv).source
     modMod nm fun s => { s with view := some nv }
     -- the old argument needs its view as well
     let om ← cloneMod om
@@ -569,6 +600,15 @@ partial def getInstance (main : MName) (args : List MArg) (newenv : IO.Ref Bindi
     ovs := ovs.push (← getView (← addNotation oldViews[i]! on none map))
     nvs := nvs.push (← getView (← addNotation newViews[i]! nn none map))
   let md ← getView mv
+  let restNames (m r : ModId) : M (Array (MName × MName)) := do
+    let d ← getMod m
+    let e ← getMod r
+    let mut l := #[]
+    for i in [0:e.paraNames.size] do
+      let k := args.length + i
+      if let (some p, some n, some q) := (d.paraMods[k]?, d.paraNames[k]?, e.paraMods[i]?) then
+        l := l.push ((← modName p).annotate n, (← modName q).annotate e.paraNames[i]!)
+    return l
   for (a, b) in md.sortMap do
     if a.mod.isAnnot then
       let fa := sOld.sortNamed a.name
@@ -586,13 +626,27 @@ partial def getInstance (main : MName) (args : List MArg) (newenv : IO.Ref Bindi
       continue
     let a ← ovs.foldlM (fun a v => imgOp v a) a
     let b ← nvs.foldlM (fun b v => imgOp v b) b
-    addOpMap r (← a.ch oldName oldRN) (← b.ch newName newRN)
+    let mut a ← a.ch oldName oldRN
+    let mut b ← b.ch newName newRN
+    -- the groups of parameters that remain have changed names
+    if ← isParameterized oldR then
+      for (x, y) in ← restNames oldM oldR do a ← a.ch x y
+      for (x, y) in ← restNames newM newR do b ← b.ch x y
+    addOpMap r a b
   for (a, b) in md.trans do
     let a ← ovs.foldlM (fun a v => imgTerm v sOld a) a
     let b ← nvs.foldlM (fun b v => imgTerm v sOld b) b
     let a ← mapT sOld (·.ch oldName oldRN) (·.ch oldName oldRN) a
     let b ← mapT sNew (·.ch newName newRN) (·.ch newName newRN) b
     addTrans r (← normalizeT sOld a) (← normalizeT sNew b)
+  for (x, y) in md.varMap do
+    let a := sOld.sortNamed x.sort.name
+    let b := sNew.sortNamed y.sort.name
+    if a.size != 1 then fail .mod s!"{x.name}"
+    if b.size != 1 then fail .mod s!"{y.name}"
+    let x ← newVar x.name a[0]!
+    let y ← newVar y.name b[0]!
+    modView r fun d => { d with varMap := d.varMap.push (x, y) }
   validate r
   modMod newR fun s => { s with view := some r }
   return (newR, r)
