@@ -1,6 +1,7 @@
 name: BOBJ live editor
 
 # Builds and tests the browser editor in web/, and publishes it from master.
+# The command line version goes to the release "cli-latest".
 # Needs Settings > Pages > Source: "GitHub Actions".
 on:
   push:
@@ -46,6 +47,12 @@ jobs:
         run: web/build.sh
       - name: Run every lesson
         run: node web/test.cjs
+      - name: Pack and try the command line version
+        run: web/pack.sh && web/cli-test.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bobj-cli
+          path: web/dist/bobj-cli.tar.gz
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
@@ -63,3 +70,27 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # One release that always holds the newest build, so that its address stays:
+  # https://github.com/OWNER/REPO/releases/download/cli-latest/bobj-cli.tar.gz
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: bobj-cli
+      - name: Replace the release
+        run: |
+          if gh release view cli-latest > /dev/null 2>&1; then
+            gh release delete cli-latest --cleanup-tag --yes
+          fi
+          gh release create cli-latest bobj-cli.tar.gz --target "$GITHUB_SHA" \
+            --title "BOBJ for the command line" \
+            --notes "BOBJ in WebAssembly, built from $GITHUB_SHA. Needs only Node: \`node bobj-cli/bobj.cjs FILE.bob\`"
