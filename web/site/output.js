@@ -20,7 +20,7 @@ function plain(name) {
   }
   return out;
 }
-const opName = (s) => squeeze(s).replace(/(\S) _(?= |$)/g, "$1_").replace(/(^| )_ (?=\S)/g, "$1_").replace(/_ _/g, "__");
+const opName = (s) => squeeze(s).replace(/ (?=_)|(?<=_) /g, "");
 const isParam = (name) => /^\([^\s():[\]]+:/.test(name);
 const changed = (maps) => maps.filter(([, a, b]) => squeeze(a) !== squeeze(b));
 const mapText = (maps) => maps.map(([, a, b]) => `${squeeze(a)} ↦ ${squeeze(b)}`).join(", ");

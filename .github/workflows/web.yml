@@ -1,0 +1,65 @@
+name: BOBJ live editor
+
+# Builds and tests the browser editor in web/, and publishes it from master.
+# Needs Settings > Pages > Source: "GitHub Actions".
+on:
+  push:
+    branches: [master]
+    paths: ['lean/**', 'web/**', '.github/workflows/web.yml']
+  pull_request:
+    paths: ['lean/**', 'web/**', '.github/workflows/web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bobj-web-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  EMSDK_VERSION: 4.0.9
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Lean and Emscripten
+        run: |
+          version=$(sed 's/.*://' lean/lean-toolchain)
+          mkdir -p "$RUNNER_TEMP/lean"
+          curl -sSfL "https://github.com/leanprover/lean4/releases/download/$version/lean-${version#v}-linux.tar.zst" |
+            tar --zstd -x -C "$RUNNER_TEMP/lean" --strip-components=1
+          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
+          git clone -q --depth 1 https://github.com/emscripten-core/emsdk "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
+          echo "$RUNNER_TEMP/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
+      - name: Build
+        run: web/build.sh
+      - name: Run every lesson
+        run: node web/test.cjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

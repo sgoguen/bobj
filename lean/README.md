@@ -55,13 +55,17 @@ No properties have been proved: this is a program in Lean, not a verified one.
 | files | same text | results that agree |
 |:------|----------:|-------------------:|
 | the 56 files in `demos/` | 56 | 766 of 766 |
-| the 7 files in `tests/extra/` | 6 | 45 of 45 |
+| the 9 files in `tests/extra/` | 8 | 101 of 101 |
 
 The Java version is run from `target/bobj-0.9.jar`.  A result is a line such as `result Nat: 5`.  The comparison leaves out times,
 the banner, spaces at the end of lines, and the message that Java prints at
 the end of the input.  Eight of the demos have no results: they only define
 modules, or stop at an error.  `demos/behavior/stack.bob`, for example, stops
 early in both versions with the same parse error.
+
+The 43 lessons of the editor in `../web` are compared item by item as well, by
+`../web/test.cjs`. The induction scheme, and how it differs from version to
+version, is described in `../web/INDUCTION.md`.
 
 ## Files
 
@@ -74,4 +78,6 @@ early in both versions with the same parse error.
 | `Bobj/Module.lean`, `Bobj/View.lean` | modules, views, instantiation |
 | `Bobj/Builtin.lean` | the built-in modules |
 | `Bobj/Cred.lean` | cobases and coinduction |
+| `Bobj/Web.lean`, `Bobj/J.lean` | entry points and JSON for the editor in `../web` |
+| `WebTest.lean` | prints what the editor gets: `webtest FILE...` |
 | `Bobj/Lexer.lean`, `Bobj/Syntax.lean`, `Bobj/Commands.lean` | tokens, declarations, commands |
