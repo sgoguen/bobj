@@ -1,0 +1,176 @@
+***(
+  The listings of Goguen and Lin, "Specifying, Programming and Verifying with
+  Equational Logic", sections 2.1 to 3.3, as printed there, in the order in
+  which they can be read.
+)***
+
+*** Example 4
+
+th GROUP is sort Elt .
+  op e : -> Elt .
+  op _-1 : Elt -> Elt [prec 5].
+  op _*_ : Elt Elt -> Elt .
+  vars X Y Z : Elt .
+  eq X * e = X .
+  eq X * (X -1) = e .
+  eq (X * Y)* Z = X *(Y * Z).
+end
+
+*** Example 6
+
+obj NATS is sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat .
+  op _+_ : Nat Nat -> Nat [ assoc comm prec 40 ] .
+  op _*_ : Nat Nat -> Nat [ assoc comm prec 20 ] .
+  op sum : Nat -> Nat .
+  vars M N : Nat .
+  eq 0 + M = M .
+  eq s M + N = s(M + N) .
+  eq 0 * M = 0 .
+  eq s M * N = M * N + N .
+  eq sum(0) = 0 .
+  eq sum(s M) = s M + sum(M) .
+end
+
+*** Example 7
+
+open NATS .
+  red sum(0) + sum(0) == 0 * (s 0) .
+  op n : -> Nat .
+  eq sum(n) + sum(n) = n * (s n) .
+  red sum(s n) + sum(s n) == (s n) * (s s n) .
+close
+
+*** Example 10
+
+bth BSETNAT is sort Set .
+  pr NATS .
+  op empty : -> Set .
+  op _in_ : Nat Set -> Bool .
+  op insert : Nat Set -> Set .
+  vars N1 N2 : Nat . var S : Set .
+  eq N1 in empty = false .
+  eq N1 in insert(N2, S) = N1 == N2 or N1 in S .
+end
+
+*** Example 11
+
+view V from GROUP to INT is
+  sort Elt to Int .
+  op (_ -1) to (-_) .
+  op (_*_) to (_+_) .
+end
+
+*** Example 12
+
+th ELT is sort Elt .
+  op eq : Elt Elt -> Bool .
+  var E : Elt .
+  eq eq(E, E) = true .
+end
+
+dth SET[X :: ELT] is sort Set .
+  op empty : -> Set .
+  op _in_ : Elt Set -> Bool .
+  op insert : Elt Set -> Set .
+  vars E1 E2 : Elt . var S : Set .
+  eq E1 in empty = false .
+  eq E1 in insert(E2, S) =
+     eq(E1, E2) or E1 in S .
+  eq insert(E1, S) = S if E1 in S .
+end
+
+dth INTSET is
+  pr SET[INT] .
+end
+
+dth NATS+INT is
+  pr NATS *(sort Nat to Peano, op 0 to zero) + INT .
+end
+
+select INTSET .
+red 3 in insert(1,insert(2,insert(3,empty))).
+red insert(3,insert(3,empty)) == insert(3,empty) .
+
+*** Example 13
+
+th TRIV is sort Elt . end
+
+bth STREAM[X :: TRIV] is sort Stream .
+  op head_ : Stream -> Elt .
+  op tail_ : Stream -> Stream .
+  op _&_ : Elt Stream -> Stream .
+  var E : Elt . var S : Stream .
+  eq head(E & S) = E .
+  eq tail(E & S) = S .
+end
+
+bth ZIP[X :: TRIV] is pr STREAM[X] .
+  op zip : Stream Stream -> Stream .
+  vars S S' : Stream .
+  eq head zip(S,S') = head S .
+  eq tail zip(S,S') = zip(S', tail S) .
+end
+
+open ZIP[NAT] .
+  ops ones twos : -> Stream .
+  vars S S' : Stream .
+  vars N M : Nat .
+  eq head ones = 1 .
+  eq tail ones = ones .
+  eq head twos = 2 .
+  eq tail twos = twos .
+  red head tail tail zip(ones, twos).
+close
+
+*** Section 3.3
+
+obj NIND is sort Term .
+  op c : -> Term .
+  op f : Term -> Term .
+end
+obj TERM [X :: NIND] is
+  op x : -> Term .
+end
+th GOAL [X :: NIND] [T :: TERM[X]] is
+  ops l r : -> Term .
+end
+th SCHEME [P :: NIND, G :: GOAL[P]] is
+  us B is G[(c).(TERM[P])] .
+  let base = l.B == r.B .
+  us H is G[(x).(TERM[P])] .
+  eq l.H = r.H .
+  us C is G[(f(x)).(TERM[P])] .
+  let step = l.C == r.C .
+  let proof = base and step .
+end
+
+view NINDV from NIND to NATS is
+  op f to s .
+end
+view SUMV from GOAL[NINDV] to GOAL[NINDV] is
+  op l to (sum(x) + sum(x)) .
+  op r to (x * s x) .
+end
+make SUM-PROOF is SCHEME[NINDV, SUMV] end
+red proof .
+red base .
+red step .
+show SUM-PROOF .
+
+make SUM-PROOF-2 is SCHEME[NINDV, view to GOAL[NINDV] is op l to sum(x) + sum(x) . op r to x * s x . end] end
+red proof .
+
+*** Section 4.1
+
+bth ODD-EVEN[X :: TRIV] is pr ZIP[X] .
+  var S : Stream .
+  ops (odd_) (even_) : Stream -> Stream .
+  eq head odd S = head S .
+  eq tail odd S = even tail S .
+  eq head even S = head tail S .
+  eq tail even S = even tail tail S .
+end
+
+cred zip(odd S, even S) == S .

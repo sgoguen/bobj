@@ -33,7 +33,7 @@ nothing in the page knows about particular lessons.
 
 ## Lessons
 
-Ordinary BOBJ files in `examples/`: 43 lessons in six parts, in the order of
+Ordinary BOBJ files in `examples/`: 44 lessons in six parts, in the order of
 `index.json`. The title of a lesson is the second line of its file, and a
 comment such as `*** 2. Title` is a heading.
 

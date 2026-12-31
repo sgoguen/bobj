@@ -1,6 +1,7 @@
 # The induction scheme in Java BOBJ and in the Lean version
 
-`lean/tests/extra/induction.bob` and lesson 35 (`examples/35-sum-proof.bob`)
+`lean/tests/extra/induction.bob`, lesson 35 (`examples/35-sum-proof.bob`) and
+lesson 35a, which is the text of the paper,
 hold the scheme with `NIND`, `TERM`, `GOAL`, `SCHEME`, `NINDV`, `SUMV` and
 `SUM-PROOF`. In both versions `red proof .` gives `true`, and `show SUM-PROOF .`
 gives the same text. The Lean version has no code that knows the example.
@@ -27,7 +28,7 @@ These fail in both versions.
 
 | Written | What happens | Instead |
 |---------|--------------|---------|
-| `G[(s x).TERM[N]]` | syntax error: the short notation takes only a plain module name | `G[view to TERM[N] is op x to s x . end]` |
+| `G[(s x).TERM[N]]` | syntax error | brackets around the module: `G[(s x).(TERM[N])]` |
 | `SCHEME[N :: NIND][G :: GOAL[N]]` | unknown module `(G:GOAL...)` | one group: `SCHEME[N :: NIND, G :: GOAL[N]]` |
 | a short name for `TERM[N]`, with views to that name | an operation or sort is not found | repeat `TERM[N]` in the views |
 
@@ -59,6 +60,8 @@ All are general parts of instantiation, and each showed up with the scheme:
    in the same file, without the substitution.
 4. The names of the parameters of a view were not looked up when it had more
    than one, and a later one depended on an earlier.
+5. The listing in the paper failed, because its modules use different names for
+   their parameters. The remaining parameter of `GOAL[P]` kept the old name inside.
 
 ## Where the answers differ
 
@@ -72,7 +75,35 @@ All are general parts of instantiation, and each showed up with the scheme:
 
 ## The published text
 
-The scheme here was put together from the description in the paper by Goguen
-and Lin, "Specifying, Programming and Verifying with Equational Logic", and from
-the examples on the BOBJ site and in `demos/view`. It has not been compared with
-the listings in the paper line by line.
+The paper by Goguen and Lin, "Specifying, Programming and Verifying with
+Equational Logic" (https://cseweb.ucsd.edu/~goguen/pps/kdov.pdf), prints the
+scheme on pages 22 to 24. That text works in both versions exactly as printed,
+and `SUM-PROOF` contains the three equations that the paper gives (with `x` for
+the `n` there). It is lesson 35a and part of `lean/tests/extra/paper.bob`, which
+holds the listings of sections 2.1 to 3.3 and one proof from section 4.1.
+
+The lessons 32 to 38 write the scheme in a longer way, with the same meaning:
+
+| Paper | Lessons |
+|-------|---------|
+| `obj NIND`, `obj TERM` | `th NIND`, `th TERM` |
+| `sort Term`, `op c`, `op f` | `sort Nat`, `op 0`, `op s_` |
+| `us B is G[(c).(TERM[P])]` | `pr B is G[view to TERM[N] is op x to 0 . end]` |
+| parameters `X`, `T`, `P`, `G` | `N`, `X`, `N`, `G` |
+
+`obj NIND` is the stronger choice: BOBJ then refuses an argument that is only a
+theory. It still accepts an `obj` with elements that `0` and `s` do not reach.
+
+What differs from the paper:
+
+- The in-line view on page 24 is printed with `op l` only. Then `r` stays an
+  unknown constant and `red proof` gives `false`. With `op r` added it is
+  `true`.
+- "`NINDV` could also be replaced by an in-line view": not while the second
+  argument is the named view `SUMV`. Both versions then stop with "can not make
+  composition of the views".
+- The parameter names matter in Java. With `X` in `GOAL`, but `N` in `TERM` and
+  `P` in `SCHEME`, it stops with "Operation x not in the target". The names in the
+  paper and those in the lessons work.
+- Section 4 also uses `cred` with several goals and `set cobasis of`. The Lean
+  version does not have these.

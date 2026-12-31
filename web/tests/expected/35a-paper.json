@@ -1,0 +1,77 @@
+[
+{
+"line": 11,
+"key": "obj",
+"out": "==========================================\nobj NIND"
+},
+{
+"line": 15,
+"key": "obj",
+"out": "==========================================\nobj TERM"
+},
+{
+"line": 18,
+"key": "th",
+"out": "==========================================\nth GOAL"
+},
+{
+"line": 21,
+"key": "th",
+"out": "==========================================\nth SCHEME"
+},
+{
+"line": 53,
+"key": "obj",
+"out": "==========================================\nobj NATS"
+},
+{
+"line": 68,
+"key": "view",
+"out": "==========================================\nview NINDV"
+},
+{
+"line": 72,
+"key": "view",
+"out": "==========================================\nview SUMV"
+},
+{
+"line": 84,
+"key": "make",
+"out": "==========================================\nmake SUM-PROOF"
+},
+{
+"line": 86,
+"key": "red",
+"out": "==========================================\nreduce in SUM-PROOF : proof\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 93,
+"key": "show",
+"out": "==========================================\n\nth SUM-PROOF is\n   sort Nat  .\n   ops base step proof : -> Bool .\n   ops 0 x l r l r l r : -> Nat .\n   op s _ : Nat -> Nat [prec 15] .\n   op _ + _ : Nat Nat -> Nat [assoc comm prec 40] .\n   op _ * _ : Nat Nat -> Nat [assoc comm prec 20] .\n   op sum : Nat -> Nat .\n   eq base = sum(0) + sum(0) == 0 * (s 0) .\n   eq sum(x) + sum(x) = x * (s x) .\n   eq step = sum(s x) + sum(s x) == (s x) * (s (s x)) .\n   eq proof = base and step .\n   eq 0 + M = M .\n   eq (s M) + N = s (M + N) .\n   eq 0 * M = 0 .\n   eq (s M) * N = (M * N) + N .\n   eq sum(0) = 0 .\n   eq sum(s M) = (s M) + sum(M) .\nend"
+},
+{
+"line": 97,
+"key": "make",
+"out": "==========================================\nmake SUM-PROOF-2"
+},
+{
+"line": 102,
+"key": "red",
+"out": "==========================================\nreduce in SUM-PROOF-2 : proof\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 118,
+"key": "th",
+"out": "==========================================\nth LOOSE"
+},
+{
+"line": 124,
+"key": "view",
+"out": "==========================================\nview LOOSEV"
+},
+{
+"line": 128,
+"key": "view",
+"out": "==========================================\ncan't instanciate GOAL because LOOSE is more general than NIND at\n    line 128, column 27."
+}
+]

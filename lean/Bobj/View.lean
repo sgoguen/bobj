@@ -260,10 +260,11 @@ def composeViews (v w : ViewId) : M ViewId := do
   let sn ← modName d.source
   let etn ← modName e.target
   let wn := if e.name.isEmpty then etn.str else e.name
+  -- `isIdentity()`: the annotations of parameters do not count
+  let bare (m : MName) : MName := if m.isAnnot then m.subs.head?.getD m else m
   let name :=
     if d.name.isEmpty then wn
-    else if d.name == tn.str && sn == tn then e.name
-    else if d.name == tn.str && tn.isAnnot && tn.subs.head? == some sn then wn
+    else if d.name == tn.str && bare sn == bare tn then (if sn == tn then e.name else wn)
     else if e.name.isEmpty then d.name
     else s!"{d.name} * {e.name}"
   let r ← newView name d.source e.target
@@ -466,7 +467,7 @@ partial def instanceBy1 (m : ModId) (mods : Array ModId) (nots : Array (Option S
             importModule pm d.target
             pm ← imgModule v pm
             let tname ← if !vname.isEmpty && !vname.contains ':'
-              then pure ((MName.atom vname).withView (← viewArg v)) else pure tn
+              then pure ((MName.atom vname).withView (← viewArg v)) else pure (tn.withView (← viewArg v))
             pm ← changeModuleName pm sn tn ((← modName pm).ch sn tname)
       modMod result fun s => { s with
         paraNames := s.paraNames.push me.paraNames[i]!, paraMods := s.paraMods.push pm }

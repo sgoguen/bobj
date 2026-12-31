@@ -14,7 +14,7 @@ const names = process.argv.slice(2);
 const files = library.groups.flatMap((g) => g.files).filter((f) => !names.length || names.includes(f.name));
 // Items with an error on purpose: lesson, line, and what it must say.
 const MISTAKES = { "01-sorts:53": /No parse/, "04-mixfix:52": /more than one way/, "12-parameters:46": /not in the LHS/,
-  "08-termination:19": /endless/, "10-semantics:89": /more general/, "25-open-close:38": /Errors at the following token/ };
+  "08-termination:19": /endless/, "10-semantics:89": /more general/, "25-open-close:38": /Errors at the following token/, "35a-paper:128": /more general/ };
 
 const same = (s) => s.replace(/^using cobasis[^]*?\n *-+\n/m, "").replace(/\n {4,}/g, " ").split("\n")
   // the Java version lists the observations of cred again for each file it reads

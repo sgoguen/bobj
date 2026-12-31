@@ -45,7 +45,7 @@ No properties have been proved: this is a program in Lean, not a verified one.
   version stops when its stack is full.
 * The Java version prints some lists in the order of a hash table.  The Lean
   version uses the order of declaration, so `show` can list constants in
-  another order (this is the one difference in `tests/extra/modules.bob`).
+  another order (the one difference in `modules.bob` and `paper.bob` in `tests/extra`).
 
 ## Comparison with the Java version
 
@@ -55,7 +55,7 @@ No properties have been proved: this is a program in Lean, not a verified one.
 | files | same text | results that agree |
 |:------|----------:|-------------------:|
 | the 56 files in `demos/` | 56 | 766 of 766 |
-| the 9 files in `tests/extra/` | 8 | 101 of 101 |
+| the 10 files in `tests/extra/` | 8 | 111 of 111 |
 
 The Java version is run from `target/bobj-0.9.jar`.  A result is a line such as `result Nat: 5`.  The comparison leaves out times,
 the banner, spaces at the end of lines, and the message that Java prints at
@@ -63,7 +63,7 @@ the end of the input.  Eight of the demos have no results: they only define
 modules, or stop at an error.  `demos/behavior/stack.bob`, for example, stops
 early in both versions with the same parse error.
 
-The 43 lessons of the editor in `../web` are compared item by item as well, by
+The 44 lessons of the editor in `../web` are compared item by item as well, by
 `../web/test.cjs`. The induction scheme, and how it differs from version to
 version, is described in `../web/INDUCTION.md`.
 
