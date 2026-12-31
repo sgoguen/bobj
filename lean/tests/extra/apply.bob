@@ -1,0 +1,26 @@
+obj G is
+  sort E .
+  ops e a b c : -> E .
+  op _*_ : E E -> E [assoc] .
+  op i : E -> E .
+  vars X Y : E .
+  [id] eq e * X = X .
+  [inv] eq i(X) * X = e .
+  [c] cq X * Y = Y * X if X == e .
+end
+start i(a) * a * b .
+apply .inv at [1 .. 2] .
+apply .id at term .
+apply -.id at term .
+apply .id within term .
+apply red at term .
+start a * (i(b) * b) * c .
+apply print at [2] .
+apply .inv within term .
+apply print at term .
+start a * b .
+apply .c at term .
+apply red at term .
+start i(a) * a .
+apply -.inv with X = b at [1] .
+apply .nope at term .

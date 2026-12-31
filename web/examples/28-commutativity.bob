@@ -1,0 +1,104 @@
+***(
+  28. Commutativity of addition, and the lemmas it needs
+
+  m + n = n + m. Children accept it without a proof. Here it takes three.
+)***
+
+obj PEANO is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [prec 30] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq (s M) + N = s (M + N) .
+end
+
+*** 1. A first attempt
+
+open PEANO .                              *** base
+  op n : -> Nat .
+  red 0 + n .
+  red n + 0 .
+close
+
+open PEANO .                              *** step
+  ops m n : -> Nat .
+  eq m + n = n + m .
+  red s m + n .
+  red n + s m .
+close
+
+***(
+  Both fail, and they fail in a useful way. Read what is left:
+    base:  n        and  n + 0          so we need  n + 0 = n
+    step:  s (n + m) and n + s m        so we need  n + s m = s (n + m)
+  The proof tells us which lemmas are missing.
+)***
+
+*** 2. First lemma:  n + 0 = n
+
+open PEANO .
+  red 0 + 0 == 0 .
+close
+open PEANO .
+  op n : -> Nat .
+  eq n + 0 = n .
+  red s n + 0 == s n .
+close
+
+*** 3. Second lemma:  n + s m = s (n + m)
+
+open PEANO .
+  op m : -> Nat .
+  red 0 + s m == s (0 + m) .
+close
+open PEANO .
+  ops m n : -> Nat .
+  eq n + s m = s (n + m) .
+  red s n + s m == s (s n + m) .
+close
+
+*** 4. The theorem
+
+obj LEMMAS is
+  pr PEANO .
+  vars M N : Nat .
+  [lemma-1] eq N + 0 = N .
+  [lemma-2] eq N + s M = s (N + M) .
+end
+
+open LEMMAS .
+  op n : -> Nat .
+  red 0 + n == n + 0 .
+close
+open LEMMAS .
+  ops m n : -> Nat .
+  eq m + n = n + m .
+  red s m + n == n + s m .
+close
+
+*** 5. Using it
+
+***(
+  As an equation, M + N = N + M would run in circles (lesson 8). The right
+  way is to declare the operation "comm", and with lesson 27 also "assoc".
+  Lesson 6 did that without a word. Now we know that it was allowed.
+)***
+
+obj NUMBERS is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [assoc comm prec 30] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq (s M) + N = s (M + N) .
+end
+
+open NUMBERS .
+  ops a b c : -> Nat .
+  red (a + s b) + c == s c + (b + a) .
+close
+
+*** Try it: leave out lemma 2 and look at what the step gives.

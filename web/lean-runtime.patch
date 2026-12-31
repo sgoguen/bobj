@@ -1,0 +1,61 @@
+diff --git a/src/include/lean/lean.h b/src/include/lean/lean.h
+index 0e028df..42da184 100644
+--- a/src/include/lean/lean.h
++++ b/src/include/lean/lean.h
+@@ -2756,9 +2756,12 @@ LEAN_EXPORT lean_obj_res lean_float32_frexp(float a);
+ 
+ static inline lean_obj_res lean_box_uint32(uint32_t v) {
+     if (sizeof(void*) == 4) {
+-        /* 32-bit implementation */
++        /* The compiler assumes 64 bits, where the result is never an object, and
++           does not count references to it. */
++        if (v < 0x80000000u) return lean_box(v);
+         lean_obj_res r = lean_alloc_ctor(0, 0, sizeof(uint32_t));
+         lean_ctor_set_uint32(r, 0, v);
++        r->m_rc = 0; /* never freed */
+         return r;
+     } else {
+         /* 64-bit implementation */
+@@ -2768,8 +2771,7 @@ static inline lean_obj_res lean_box_uint32(uint32_t v) {
+ 
+ static inline unsigned lean_unbox_uint32(b_lean_obj_arg o) {
+     if (sizeof(void*) == 4) {
+-        /* 32-bit implementation */
+-        return lean_ctor_get_uint32(o, 0);
++        return lean_is_scalar(o) ? (unsigned)lean_unbox(o) : lean_ctor_get_uint32(o, 0);
+     } else {
+         /* 64-bit implementation */
+         return lean_unbox(o);
+diff --git a/src/runtime/io.cpp b/src/runtime/io.cpp
+index 01c7f05..a3dbf44 100644
+--- a/src/runtime/io.cpp
++++ b/src/runtime/io.cpp
+@@ -838,6 +838,14 @@ extern "C" LEAN_EXPORT obj_res lean_io_get_random_bytes (size_t nbytes, obj_arg
+ 
+     if (nbytes == 0) return io_result_mk_ok(lean_alloc_sarray(1, 0, 0));
+ 
++#if defined(LEAN_EMSCRIPTEN)
++    {
++        obj_res r = lean_alloc_sarray(1, 0, nbytes);
++        for (size_t i = 0; i < nbytes; i++) lean_sarray_cptr(r)[i] = (uint8_t)(emscripten_random() * 256);
++        lean_sarray_set_size(r, nbytes);
++        return io_result_mk_ok(r);
++    }
++#endif
+ #if !defined(LEAN_WINDOWS)
+     int fd_urandom = open("/dev/urandom", O_RDONLY | O_CLOEXEC);
+     if (fd_urandom < 0) {
+diff --git a/src/runtime/mutex.cpp b/src/runtime/mutex.cpp
+index 038b502..6ee219c 100644
+--- a/src/runtime/mutex.cpp
++++ b/src/runtime/mutex.cpp
+@@ -56,9 +56,6 @@ extern "C" LEAN_EXPORT obj_res lean_io_condvar_new(obj_arg) {
+ }
+ 
+ extern "C" LEAN_EXPORT obj_res lean_io_condvar_wait(b_obj_arg condvar, b_obj_arg mtx, obj_arg) {
+-    unique_lock<mutex> lock(*basemutex_get(mtx), std::adopt_lock_t());
+-    condvar_get(condvar)->wait(lock);
+-    lock.release();
+     return io_result_mk_ok(box(0));
+ }
+ 

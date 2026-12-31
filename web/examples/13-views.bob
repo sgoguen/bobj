@@ -1,0 +1,88 @@
+***(
+  13. Views as specification adapters
+
+  A theory asks for a sort Elt with an operation _<=_. A module offers Nat
+  with _>=_. A view connects the two. It says how this module plays that
+  role, without changing either of them.
+)***
+
+*** 1. The same numbers in two orders
+
+th ORDERED is
+  sort Elt .
+  op _<=_ : Elt Elt -> Bool .
+end
+
+obj SORT[X :: ORDERED] is
+  sort List .
+  subsort Elt < List .
+  op nil : -> List .
+  op __ : List List -> List [assoc id: nil prec 30] .
+  op insert : Elt List -> List .
+  op sort_ : List -> List [prec 40] .
+  vars A B : Elt . var L : List .
+  eq insert(A, nil) = A .
+  eq insert(A, B L) = if A <= B then A B L else B insert(A, L) fi .
+  eq sort nil = nil .
+  eq sort(A L) = insert(A, sort L) .
+end
+
+view UP from ORDERED to NAT is
+  sort Elt to Nat .
+  op _<=_ to _<=_ .
+end
+
+view DOWN from ORDERED to NAT is
+  sort Elt to Nat .
+  op _<=_ to _>=_ .
+end
+
+red in SORT[UP] : sort(3 1 4 1 5) .
+red in SORT[DOWN] : sort(3 1 4 1 5) .
+
+***(
+  A type class in Haskell allows one order for each type, and a second one
+  needs a new type around it. Here the order is not a property of NAT. It is
+  one of many ways to look at it, and each has a name.
+)***
+
+*** 2. An operation can become an expression
+
+*** Sort words of your own by their length: there is no such operation, so
+*** write the expression that stands for it.
+
+obj WORDS is
+  sort Word .
+  pr NAT .
+  ops a be sea door : -> Word .
+  op size : Word -> Nat .
+  eq size(a) = 1 .
+  eq size(be) = 2 .
+  eq size(sea) = 3 .
+  eq size(door) = 4 .
+end
+
+view BY-SIZE from ORDERED to WORDS is
+  sort Elt to Word .
+  vars X Y : Elt .
+  op X <= Y to size(X) <= size(Y) .
+end
+
+red in SORT[BY-SIZE] : sort(door a sea be) .
+
+*** Put the cursor on that command and look at what became of the equations
+*** of SORT: they now speak about size.
+
+*** 3. Views for one use
+
+*** A view that is needed once can be written in place, without a name.
+
+red in SORT[view to NAT is sort Elt to Nat . op _<=_ to _>=_ . end] : sort(2 3) .
+
+***(
+  In other languages you would write an adapter object, which forwards each
+  call at run time. A view does its work before anything runs: the names in
+  SORT are replaced, and the result is a module like any other.
+)***
+
+*** Try it: a view that sorts numbers so that the even ones come first.

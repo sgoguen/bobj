@@ -1,0 +1,62 @@
+[
+{
+"line": 11,
+"key": "obj",
+"out": "==========================================\nobj COIN"
+},
+{
+"line": 19,
+"key": "th",
+"out": "==========================================\nth FLIPPABLE"
+},
+{
+"line": 27,
+"key": "red",
+"out": "==========================================\nreduce in COIN : flip(flip(heads))\nresult Side: heads\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 28,
+"key": "red",
+"out": "==========================================\nreduce in FLIPPABLE : flip(flip(heads))\nresult Side: heads\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 48,
+"key": "red",
+"out": "==========================================\nreduce in COIN : flip(flip(heads)) == heads\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 49,
+"key": "red",
+"out": "==========================================\nreduce in COIN : flip(flip(tails)) == tails\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 58,
+"key": "red",
+"out": "==========================================\nreduce in FLIPPABLE : flip(flip(heads)) == heads\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 59,
+"key": "red",
+"out": "==========================================\nreduce in FLIPPABLE : flip(flip(tails)) == tails\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 79,
+"key": "dth",
+"out": "==========================================\ndth DATA"
+},
+{
+"line": 83,
+"key": "obj",
+"out": "==========================================\nobj BOX"
+},
+{
+"line": 88,
+"key": "red",
+"out": "==========================================\nreduce in BOX[COIN] : [flip(heads)]\nresult Box: [tails]\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 89,
+"key": "make",
+"out": "==========================================\ncan't instanciate BOX because FLIPPABLE is more general than DATA at\n    line 89, column 18."
+}
+]

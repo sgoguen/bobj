@@ -1,0 +1,104 @@
+***(
+  35. The whole proof: red proof
+
+  Everything together: the induction scheme of Goguen and Lin, and with it
+  the sum of the first n numbers.
+)***
+
+*** 1. The scheme, which knows no particular numbers and no claim
+
+th NIND is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+end
+
+th TERM[N :: NIND] is
+  op x : -> Nat .
+end
+
+th GOAL[N :: NIND][X :: TERM[N]] is
+  ops l r : -> Nat .
+end
+
+th SCHEME[N :: NIND, G :: GOAL[N]] is
+  pr TERM[N] .
+  pr B is G[view to TERM[N] is op x to 0 . end] .
+  pr H is G[view to TERM[N] is op x to x . end] .
+  pr C is G[view to TERM[N] is op x to s x . end] .
+  let base = l.B == r.B .
+  eq l.H = r.H .
+  let step = l.C == r.C .
+  let proof = base and step .
+end
+
+*** 2. The numbers, which know nothing about proofs
+
+obj NUMBERS is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [assoc comm prec 40] .
+  op _*_ : Nat Nat -> Nat [assoc comm prec 20] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq s M + N = s (M + N) .
+  eq 0 * N = 0 .
+  eq s M * N = M * N + N .
+  op sum : Nat -> Nat .
+  eq sum(0) = 0 .
+  eq sum(s N) = s N + sum(N) .
+end
+
+view NINDV from NIND to NUMBERS is
+  sort Nat to Nat .
+end
+
+*** 3. The claim
+
+view SUMV from GOAL[NINDV] to GOAL[NINDV] is
+  op l to sum(x) + sum(x) .
+  op r to x * s x .
+end
+
+*** 4. The proof
+
+make SUM-PROOF is SCHEME[NINDV, SUMV] end
+
+red proof .
+
+***(
+  Put the cursor on "make SUM-PROOF" and read the panel. The interpreter
+  built three copies of the claim:
+
+      B   x is 0      sum(0) + sum(0)      and  0 * s 0
+      H   x is x      sum(x) + sum(x)      and  x * s x
+      C   x is s x    sum(s x) + sum(s x)  and  s x * s s x
+
+  This is what we typed by hand in lesson 29. The panel does not contain a
+  picture made for this lesson. It shows what the interpreter did, so change
+  SUMV and it changes too.
+)***
+
+*** 5. A closer look
+
+show SUM-PROOF .
+
+red base .
+red step .
+
+***(
+  Open the steps of "red step". One of them uses the equation from the
+  scheme, "eq l.H = r.H", which by now reads sum(x) + sum(x) = x * s x.
+)***
+
+*** 6. What has been shown?
+
+***(
+  BOBJ has shown that base and step reduce to true. That the claim holds for
+  all numbers follows with two more things that nobody but us has checked:
+  that SCHEME is a correct way to do induction, and that NUMBERS is a module
+  where induction is allowed.
+)***
+
+*** Try it: change "x * s x" to "x * x" and see which part fails.

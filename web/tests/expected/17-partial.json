@@ -1,0 +1,72 @@
+[
+{
+"line": 11,
+"key": "th",
+"out": "==========================================\nth MONOID"
+},
+{
+"line": 17,
+"key": "th",
+"out": "==========================================\nth FUN"
+},
+{
+"line": 21,
+"key": "obj",
+"out": "==========================================\nobj FOLD"
+},
+{
+"line": 32,
+"key": "show",
+"out": "==========================================\n\ndth FOLD [ X :: TRIV, M :: MONOID ] [ F :: FUN[(X:TRIV), (M:MONOID)] ] is\n   sorts List M Elt  .\n   subsorts Elt < List .\n   var L : List .\n   var E : Elt .\n   op e : -> M .\n   op nil : -> List .\n   op _ * _ : M M -> M [prec 41] .\n   op f _ : Elt -> M [prec 15] .\n   op _ , _ : List List -> List [assoc idr: nil prec 41] .\n   op total _ : List -> M [prec 15] .\n   eq total nil = e .\n   eq total (E , L) = (f E) * (total L) .\nend"
+},
+{
+"line": 42,
+"key": "view",
+"out": "==========================================\nview PLUS"
+},
+{
+"line": 48,
+"key": "make",
+"out": "==========================================\nmake SUM-OF"
+},
+{
+"line": 50,
+"key": "show",
+"out": "==========================================\n\ndth SUM-OF [ F :: FUN[NAT, PLUS] ] is\n   sort List  .\n   subsorts Nat < List .\n   op nil : -> List .\n   op f _ : Nat -> Nat [prec 15] .\n   op _ , _ : List List -> List [assoc idr: nil prec 41] .\n   op total _ : List -> Nat [prec 15] .\n   eq total nil = 0 .\n   eq total (E , L) = (f E) + (total L) .\nend"
+},
+{
+"line": 60,
+"key": "obj",
+"out": "==========================================\nobj NUMBERS"
+},
+{
+"line": 73,
+"key": "view",
+"out": "==========================================\nview ONE"
+},
+{
+"line": 74,
+"key": "view",
+"out": "==========================================\nview SQUARE"
+},
+{
+"line": 76,
+"key": "make",
+"out": "==========================================\nmake COUNT"
+},
+{
+"line": 77,
+"key": "red",
+"out": "==========================================\nreduce in COUNT : total (5 , 6 , 7)\nresult NzNat: 3\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 79,
+"key": "make",
+"out": "==========================================\nmake SQUARES"
+},
+{
+"line": 80,
+"key": "red",
+"out": "==========================================\nreduce in SQUARES : total (5 , 6 , 7)\nresult NzNat: 110\nrewrite time: ms       parse time: ms"
+}
+]

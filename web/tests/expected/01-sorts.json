@@ -1,0 +1,32 @@
+[
+{
+"line": 12,
+"key": "obj",
+"out": "==========================================\nobj LIGHT"
+},
+{
+"line": 20,
+"key": "red",
+"out": "==========================================\nreduce in LIGHT : wait\nresult Colour: wait\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 30,
+"key": "obj",
+"out": "==========================================\nobj JUNCTION"
+},
+{
+"line": 37,
+"key": "red",
+"out": "==========================================\nreduce in JUNCTION : crossing(stop, go)\nresult Junction: crossing(stop, go)\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 38,
+"key": "red",
+"out": "==========================================\nreduce in JUNCTION : turned(turned(crossing(stop, go)))\nresult Junction: turned(turned(crossing(stop, go)))\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 53,
+"key": "red",
+"out": "==========================================\nNo parse for crossing ( stop , turned ( stop ) ) at line 53."
+}
+]

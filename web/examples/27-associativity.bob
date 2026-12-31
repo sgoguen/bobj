@@ -1,0 +1,73 @@
+***(
+  27. Associativity of addition
+
+  The claim now has three unknowns. Which one should the induction be about?
+)***
+
+obj PEANO is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [prec 30] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq (s M) + N = s (M + N) .
+end
+
+*** 1. Choose the variable
+
+***(
+  The equations for + look at the left argument. In  k + (m + n) = (k + m) + n
+  the number k is on the left of a + in both sides. So take k, and leave m
+  and n arbitrary.
+)***
+
+open PEANO .                              *** base: k is 0
+  ops m n : -> Nat .
+  red 0 + (m + n) == (0 + m) + n .
+close
+
+open PEANO .                              *** step: from k to s k
+  ops k m n : -> Nat .
+  eq k + (m + n) = (k + m) + n .
+  red s k + (m + n) == (s k + m) + n .
+close
+
+*** 2. The wrong variable
+
+***(
+  Induction on n is just as valid as a rule, but the calculation does not
+  get through. Nothing matches when n is on the right.
+)***
+
+open PEANO .
+  ops k m : -> Nat .
+  red k + (m + 0) == (k + m) + 0 .
+close
+
+***(
+  "false" again only means "not shown this way". A failed proof is not a
+  refutation. With the equation n + 0 = n of lesson 26 this base case would
+  work, and the step would need one more equation of that kind.
+)***
+
+*** 3. Hypotheses must stay special
+
+***(
+  In the step, the hypothesis is about one k, but for the m and n of this
+  proof only. We could have written variables in place of m and n, because
+  the claim is shown for all of them at once. For k that is forbidden: with
+  a variable K, the claim to be proved would be assumed. Lesson 30 shows
+  how badly that ends.
+)***
+
+open PEANO .
+  op k : -> Nat .
+  ops m n : -> Nat .
+  vars P Q : Nat .
+  eq k + (P + Q) = (k + P) + Q .          *** fine: k is a constant
+  red s k + (m + n) == (s k + m) + n .
+close
+
+*** Try it: add "eq P + 0 = P" and  "eq P + s Q = s (P + Q)"  and do the
+*** induction on n.

@@ -1,0 +1,139 @@
+***(
+  35a. The scheme as Goguen and Lin printed it
+
+  Lessons 32 to 35 built the scheme from longer pieces, to have every step
+  in view. This is the text of the paper, "Specifying, Programming and
+  Verifying with Equational Logic", section 3.3. Nothing in it is changed.
+)***
+
+*** 1. The scheme
+
+obj NIND is sort Term .
+  op c : -> Term .
+  op f : Term -> Term .
+end
+obj TERM [X :: NIND] is
+  op x : -> Term .
+end
+th GOAL [X :: NIND] [T :: TERM[X]] is
+  ops l r : -> Term .
+end
+th SCHEME [P :: NIND, G :: GOAL[P]] is
+  us B is G[(c).(TERM[P])] .
+  let base = l.B == r.B .
+  us H is G[(x).(TERM[P])] .
+  eq l.H = r.H .
+  us C is G[(f(x)).(TERM[P])] .
+  let step = l.C == r.C .
+  let proof = base and step .
+end
+
+***(
+  What is written differently from lesson 35:
+
+  obj NIND, obj TERM
+      Not "th". See part 4.
+
+  sort Term, op c, op f
+      Not the numbers but just "a constant and a function".
+
+  us B is G[(c).(TERM[P])]
+      The short way to write a view that has only one thing to say:
+      "for the one constant of the parameter, take c from TERM[P]". Lesson
+      35 has  G[view to TERM[N] is op x to 0 . end]  there. The round
+      brackets around TERM[P] are needed.
+
+  us
+      "using": an import that promises nothing. The equation about l and r
+      restricts them, so this is more honest than "pr" (lesson 11).
+)***
+
+*** 2. The numbers and the claim
+
+obj NATS is sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat .
+  op _+_ : Nat Nat -> Nat [ assoc comm prec 40 ] .
+  op _*_ : Nat Nat -> Nat [ assoc comm prec 20 ] .
+  op sum : Nat -> Nat .
+  vars M N : Nat .
+  eq 0 + M = M .
+  eq s M + N = s(M + N) .
+  eq 0 * M = 0 .
+  eq s M * N = M * N + N .
+  eq sum(0) = 0 .
+  eq sum(s M) = s M + sum(M) .
+end
+
+view NINDV from NIND to NATS is
+  op f to s .
+end
+
+view SUMV from GOAL[NINDV] to GOAL[NINDV] is
+  op l to (sum(x) + sum(x)) .
+  op r to (x * s x) .
+end
+
+***(
+  NINDV has to say only that f is "s", because NATS has a second function
+  with one argument, sum. That Term is Nat and c is 0 is found by BOBJ.
+)***
+
+*** 3. The proof
+
+make SUM-PROOF is SCHEME[NINDV, SUMV] end
+
+red proof .
+
+***(
+  The paper lists three equations that SUM-PROOF then contains. Look for
+  them, with x where the paper writes n:
+)***
+
+show SUM-PROOF .
+
+*** The claim can also be given on the spot, without a name of its own:
+
+make SUM-PROOF-2 is
+  SCHEME[NINDV, view to GOAL[NINDV] is op l to sum(x) + sum(x) .
+                                       op r to x * s x . end]
+end
+
+red proof .
+
+***(
+  The paper prints this one with "op l" only. If "op r" is left out, r stays
+  an unknown constant, and "red proof" gives false.
+)***
+
+*** 4. What "obj NIND" is good for
+
+***(
+  "obj" stands for initial semantics: there are no elements but those made by
+  c and f, which is what makes induction right (lesson 10). An argument for
+  an "obj" parameter has to be an "obj" too. LOOSE is only a theory. It has
+  a 0 and an s, but may have any other elements as well:
+)***
+
+th LOOSE is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat .
+end
+
+view LOOSEV from NIND to LOOSE is
+  op f to s .
+end
+
+view LOOSE-CLAIM from GOAL[LOOSEV] to GOAL[LOOSEV] is
+  op l to s x .
+  op r to s x .
+end
+
+***(
+  BOBJ refuses, and this is the message we want. With "th NIND", as in lesson
+  35, it does not mind. But the check looks at the word "obj" and no further:
+  lesson 37 has an "obj" with an element too many, and that gets through.
+)***
+
+*** Try it: prove  sum(x) + x = x + sum(x)  with a view of your own.

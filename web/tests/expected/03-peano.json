@@ -1,0 +1,62 @@
+[
+{
+"line": 12,
+"key": "obj",
+"out": "==========================================\nobj PEANO"
+},
+{
+"line": 26,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s (s 0)) + (s (s 0))\nresult Nat: s (s (s (s 0)))\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 27,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s (s (s 0))) * (s (s 0))\nresult Nat: s (s (s (s (s (s 0)))))\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 37,
+"key": "obj",
+"out": "==========================================\nobj FACTORIAL"
+},
+{
+"line": 49,
+"key": "red",
+"out": "==========================================\nreduce in FACTORIAL : (s (s (s 0))) !\nresult Nat: s (s (s (s (s (s 0)))))\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 50,
+"key": "red",
+"out": "==========================================\nreduce in FACTORIAL : sum(s (s (s 0)))\nresult Nat: s (s (s (s (s (s 0)))))\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 56,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 57,
+"key": "op",
+"out": "==========================================\nop n : -> Nat"
+},
+{
+"line": 58,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s (s 0)) + n\nresult Nat: s (s n)\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 59,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : n + (s (s 0))\nresult Nat: n + s (s 0)\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 60,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 75,
+"key": "red",
+"out": "==========================================\nreduce in NAT : (1000 * 1000) + 7\nresult NzNat: 1000007\nrewrite time: ms       parse time: ms"
+}
+]

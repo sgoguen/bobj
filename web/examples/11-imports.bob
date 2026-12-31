@@ -1,0 +1,69 @@
+***(
+  11. Module composition and imports
+
+  A module can use others in three ways, which make different promises. It
+  can also be added to another one, or get new names. These are operations
+  on modules, and they work on whole modules at once.
+)***
+
+*** 1. Three promises
+
+obj COLOUR is
+  sort Colour .
+  ops black white : -> Colour .
+end
+
+obj PIXEL is
+  protecting COLOUR .                   *** no new colours, no colours merged
+  sort Pixel .
+  op dot : Colour Colour -> Pixel .
+end
+
+obj GREYS is
+  extending COLOUR .                    *** there may be new ones
+  op mix : Colour Colour -> Colour .
+end
+
+obj ALIKE is
+  including COLOUR .                    *** anything may happen
+  eq white = black .
+end
+
+red in GREYS : mix(black, white) .
+red in ALIKE : white == black .
+
+***(
+  Who reads PIXEL may keep relying on what they know about COLOUR. This is
+  what "protecting" is for. BOBJ believes the promise, and does not check
+  it. "pr", "ex" and "inc" are the short forms.
+)***
+
+*** 2. Adding modules
+
+make PICTURE is PIXEL + GREYS end
+
+red dot(mix(black, white), white) .
+
+*** COLOUR came along on both ways, but it is there only once. In many
+*** languages that is a headache with a name, the diamond problem. Here two
+*** ways to the same module lead to the same module.
+
+*** 3. New names
+
+make CHESS is PIXEL * (sort Pixel to Square, op dot to square) end
+
+red square(black, white) .
+
+*** 4. Naming an import
+
+obj CANVAS is
+  pr P is PIXEL .                       *** P stands for this copy of PIXEL
+  pr Q is PIXEL * (sort Pixel to Dot) .
+  op both : Pixel Dot -> Colour .
+end
+
+*** Put the cursor on CANVAS and look at its imports. Modules built with
+*** such names are what the larger examples of part V are made of.
+
+*** Try it: add GREYS and ALIKE. What does mix(black, white) == mix(white,
+*** black) give, and why?

@@ -1,0 +1,107 @@
+[
+{
+"line": 11,
+"key": "th",
+"out": "==========================================\nth MONOID"
+},
+{
+"line": 20,
+"key": "obj",
+"out": "==========================================\nobj POWER"
+},
+{
+"line": 32,
+"key": "view",
+"out": "==========================================\nview PRODUCT"
+},
+{
+"line": 38,
+"key": "red",
+"out": "==========================================\nreduce in POWER[PRODUCT] : pow(3, 4)\nresult NzNat: 81\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 42,
+"key": "view",
+"out": "==========================================\nview MISTAKE"
+},
+{
+"line": 48,
+"key": "red",
+"out": "==========================================\nreduce in POWER[MISTAKE] : pow(3, 4)\nresult NzNat: 12\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 49,
+"key": "red",
+"out": "==========================================\nreduce in POWER[MISTAKE] : 5 + 1\nresult NzNat: 5\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 66,
+"key": "obj",
+"out": "==========================================\nobj NAT3"
+},
+{
+"line": 71,
+"key": "red",
+"out": "==========================================\nreduce in NAT3 : x * 1 == x\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 72,
+"key": "red",
+"out": "==========================================\nreduce in NAT3 : x * y * z == x * y * z\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 73,
+"key": "red",
+"out": "==========================================\nreduce in NAT3 : x + 1 == x\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 84,
+"key": "th",
+"out": "==========================================\nth GROUP"
+},
+{
+"line": 102,
+"key": "open",
+"out": "==========================================\nopen GROUP"
+},
+{
+"line": 103,
+"key": "op",
+"out": "==========================================\nop a : -> G"
+},
+{
+"line": 104,
+"key": "start",
+"out": "==========================================\nstart: a * (a ')\nparse time: ms"
+},
+{
+"line": 105,
+"key": "apply",
+"out": "==========================================\nreverse apply: [id] eq e * X = X\nterm: a * (a ')\nat: top\nresult: e * a * (a ')"
+},
+{
+"line": 106,
+"key": "apply",
+"out": "==========================================\nreverse apply: [inv] eq (X ') * X = e\nterm: e * a * (a ')\nat: [1]\nwith: X = a '\nresult: ((a ') ') * (a ') * a * (a ')"
+},
+{
+"line": 107,
+"key": "apply",
+"out": "==========================================\napply: [inv] eq (X ') * X = e\nterm: ((a ') ') * (a ') * a * (a ')\nat: [2..3]\nresult: ((a ') ') * e * (a ')"
+},
+{
+"line": 108,
+"key": "apply",
+"out": "==========================================\napply: [id] eq e * X = X\nterm: ((a ') ') * e * (a ')\nat: [2..3]\nresult: ((a ') ') * (a ')"
+},
+{
+"line": 109,
+"key": "apply",
+"out": "==========================================\napply: [inv] eq (X ') * X = e\nterm: ((a ') ') * (a ')\nat: top\nresult: e"
+},
+{
+"line": 110,
+"key": "close",
+"out": "==========================================\nclose"
+}
+]

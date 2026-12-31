@@ -1,0 +1,67 @@
+[
+{
+"line": 17,
+"key": "bth",
+"out": "==========================================\nbth COUNTER"
+},
+{
+"line": 30,
+"key": "red",
+"out": "==========================================\nreduce in COUNTER : show (up (up new))\nresult NzNat: 2\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 31,
+"key": "red",
+"out": "==========================================\nreduce in COUNTER : show (up (reset (up (up new))))\nresult NzNat: 1\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 41,
+"key": "red",
+"out": "==========================================\nreduce in COUNTER : reset (up new) == new\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 51,
+"key": "red",
+"out": "==========================================\nreduce in COUNTER : show (reset (up new)) == show new\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 52,
+"key": "red",
+"out": "==========================================\nreduce in COUNTER : show (up (reset (up new))) == show (up new)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 53,
+"key": "red",
+"out": "==========================================\nreduce in COUNTER : show (up (up (reset (up new)))) == show (up (up new))\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 63,
+"key": "cred",
+"out": "==========================================\nc-reduce in COUNTER : reset (up new) == new\nusing cobasis for COUNTER:\n   op show _ : Counter -> Nat [prec 15]\n   ---------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 71,
+"key": "open",
+"out": "==========================================\nopen COUNTER"
+},
+{
+"line": 72,
+"key": "op",
+"out": "==========================================\nop c : -> Counter"
+},
+{
+"line": 73,
+"key": "cred",
+"out": "==========================================\nc-reduce in COUNTER : reset c == new\nusing cobasis for COUNTER:\n   op show _ : Counter -> Nat [prec 15]\n   ---------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 74,
+"key": "cred",
+"out": "==========================================\nc-reduce in COUNTER : up c == c\nusing cobasis for COUNTER:\n   op show _ : Counter -> Nat [prec 15]\n   ---------------------------------------\nresult: false\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 75,
+"key": "close",
+"out": "==========================================\nclose"
+}
+]

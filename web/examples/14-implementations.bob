@@ -1,0 +1,121 @@
+***(
+  14. Multiple implementations of the same theory
+
+  A queue: things leave in the order in which they came. We describe the
+  role once, build it in two ways, and use both with the same client code.
+)***
+
+*** 1. The role
+
+th QUEUE is
+  sorts Item Queue .
+  op empty : -> Queue .
+  op put : Item Queue -> Queue .
+  op front : Queue -> Item .
+  op rest : Queue -> Queue .
+  vars M N : Item . var Q : Queue .
+  eq front(put(N, empty)) = N .
+  eq front(put(M, put(N, Q))) = front(put(N, Q)) .
+  eq rest(put(N, empty)) = empty .
+  eq rest(put(M, put(N, Q))) = put(M, rest(put(N, Q))) .
+end
+
+*** 2. As one list
+
+obj LIST is
+  pr NAT .
+  sort List .
+  op nil : -> List .
+  op _&_ : Nat List -> List [gather (e E)] .
+end
+
+obj SIMPLE is                             *** new ones at the front
+  pr LIST .
+  op add : Nat List -> List .
+  op last : List -> Nat .
+  op butlast : List -> List .
+  vars M N : Nat . var L : List .
+  eq add(N, L) = N & L .
+  eq last(N & nil) = N .
+  eq last(M & (N & L)) = last(N & L) .
+  eq butlast(N & nil) = nil .
+  eq butlast(M & (N & L)) = M & butlast(N & L) .
+end
+
+*** 3. As two lists
+
+***(
+  Walking to the end of the list for every element is slow. The well-known
+  trick: one list to put in, one to take out, and when the second is empty,
+  turn the first around.
+)***
+
+obj DOUBLE is
+  pr LIST .
+  sort Pair .
+  op [_|_] : List List -> Pair .
+  op none : -> Pair .
+  op add : Nat Pair -> Pair .
+  op first : Pair -> Nat .
+  op drop : Pair -> Pair .
+  op turn : List List -> List .
+  vars M N : Nat . vars L K : List .
+  eq none = [nil | nil] .
+  eq add(N, [L | nil]) = [nil | turn(N & L, nil)] .
+  eq add(N, [L | M & K]) = [N & L | M & K] .
+  eq first([L | N & K]) = N .
+  eq drop([L | N & nil]) = [nil | turn(L, nil)] .
+  eq drop([L | N & (M & K)]) = [L | M & K] .
+  eq turn(nil, K) = K .
+  eq turn(N & L, K) = turn(L, N & K) .
+end
+
+*** 4. One client, two implementations
+
+view SIMPLE-QUEUE from QUEUE to SIMPLE is
+  sort Item to Nat .
+  sort Queue to List .
+  op empty to nil .
+  op put to add .
+  op front to last .
+  op rest to butlast .
+end
+
+view DOUBLE-QUEUE from QUEUE to DOUBLE is
+  sort Item to Nat .
+  sort Queue to Pair .
+  op empty to none .
+  op put to add .
+  op front to first .
+  op rest to drop .
+end
+
+obj CLIENT[I :: QUEUE] is
+  op third : Item Item Item -> Item .     *** put three in, see who is last
+  op law4 : Item Item -> Bool .
+  vars A B C : Item .
+  eq third(A, B, C) = front(rest(rest(put(C, put(B, put(A, empty)))))) .
+  eq law4(A, B) = rest(put(B, put(A, empty))) == put(B, empty) .
+end
+
+red in CLIENT[SIMPLE-QUEUE] : third(10, 20, 30) .
+red in CLIENT[DOUBLE-QUEUE] : third(10, 20, 30) .
+
+*** 5. Equal, or just alike?
+
+*** The client also asks whether the last law of QUEUE holds, for an example.
+
+red in CLIENT[SIMPLE-QUEUE] : law4(10, 20) .
+red in CLIENT[DOUBLE-QUEUE] : law4(10, 20) .
+
+*** So far so good. With one element more, the second one has a surprise:
+
+red in DOUBLE : drop(add(3, add(2, add(1, none)))) == add(3, add(2, none)) .
+
+***(
+  The answer is false. The two pairs hold the same queue, but split it in
+  another place. So the last law of QUEUE is broken, if "=" means the
+  same expression. And yet no client can see the difference with front and
+  rest. "Equal as far as anyone can observe" is an idea of its own. Part VI
+  is about it.
+)***

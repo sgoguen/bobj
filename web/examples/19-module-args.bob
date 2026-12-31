@@ -1,0 +1,86 @@
+***(
+  19. Passing parameterized modules as arguments
+
+  So far the arguments were finished modules: NAT, or a view into it. Now
+  the argument is a module that still has parameters.
+)***
+
+*** 1. The problem
+
+***(
+  A program keeps some numbers and some words. It needs a collection of
+  numbers and a collection of words, and should not care whether these are
+  stacks or queues. With the tools so far it needs two parameters, and
+  nothing would stop a caller from giving a stack for one and a queue for
+  the other.
+
+  What the program wants to be given is one thing: a way to make a
+  collection of X, for any X.
+)***
+
+*** 2. A theory of parameterized modules
+
+th COLLECTION[X :: TRIV] is
+  sort C .
+  op empty : -> C .
+  op add : Elt C -> C .
+  op next : C -> Elt .
+end
+
+*** Two ways to do it. Both are parameterized, and both use the names above.
+
+obj STACK[X :: TRIV] is
+  sort C .
+  op empty : -> C .
+  op add : Elt C -> C .
+  op next : C -> Elt .
+  var E : Elt . var S : C .
+  eq next(add(E, S)) = E .                     *** the newest
+end
+
+obj QUEUE[X :: TRIV] is
+  sort C .
+  op empty : -> C .
+  op add : Elt C -> C .
+  op next : C -> Elt .
+  vars E F : Elt . var S : C .
+  eq next(add(E, empty)) = E .
+  eq next(add(E, add(F, S))) = next(add(F, S)) .  *** the oldest
+end
+
+*** 3. A module that is given a module
+
+obj OFFICE[MAKE :: COLLECTION] is
+  pr JOBS is MAKE[NAT] .
+  pr NAMES is MAKE[QID] .
+  op job : -> Nat .
+  op name : -> Id .
+  eq job = next(add(30, add(20, add(10, empty.JOBS)))) .
+  eq name = next(add('eve, add('bob, add('ann, empty.NAMES)))) .
+end
+
+***(
+  MAKE is used like a function: MAKE[NAT] and MAKE[QID]. "pr JOBS is ..."
+  imports the result and gives it a short name, so that "empty.JOBS" can say
+  which of the two empty collections is meant.
+)***
+
+make BY-STACK is OFFICE[STACK] end
+red job .
+red name .
+
+make BY-QUEUE is OFFICE[QUEUE] end
+red job .
+red name .
+
+***(
+  Note what was passed: STACK, not STACK[NAT]. The caller made one choice,
+  and it took effect in both places.
+
+  For an OCaml programmer: OFFICE is a functor that takes a functor. For a
+  Haskell programmer: MAKE has the kind * -> *, as in "class Collection c".
+  What neither has built in is that COLLECTION may also state equations
+  about what it is given.
+)***
+
+*** Try it: an OFFICE with a third collection, of truth values (BOOL).

@@ -1,0 +1,80 @@
+***(
+  6. Associativity, commutativity and identity
+
+  Equations such as  A B = B A  are true about sets, and useless as rules:
+  they turn A B into B A into A B, forever. So BOBJ does not run them. It
+  builds them into the matching. An expression then stands for all the ways
+  in which it could be written.
+)***
+
+*** 1. The problem
+
+obj BAG0 is
+  pr NAT .
+  sort Bag .
+  subsort Nat < Bag .
+  op __ : Bag Bag -> Bag .
+  op _in_ : Nat Bag -> Bool .
+  var N : Nat . vars B C : Bag .
+  eq N in (N B) = true .                  *** only finds N in the first place
+end
+
+red 1 in (1 2) .
+red 2 in (1 2) .
+
+*** 2. The same with axioms as attributes
+
+obj BAG is
+  pr NAT .
+  sort Bag .
+  subsort Nat < Bag .
+  op empty : -> Bag .
+  op __ : Bag Bag -> Bag [assoc comm id: empty] .
+  op _in_ : Nat Bag -> Bool .
+  op size_ : Bag -> Nat [prec 15] .
+  var N : Nat . var B : Bag .
+
+  eq N in (N B) = true .
+  eq size empty = 0 .
+  eq size (N B) = 1 + size B .
+end
+
+red 2 in (1 2) .
+red 2 in (5 4 3 2 1) .
+red size (7 7 7) .
+
+***(
+  The equation for "in" is the same as before. Now N B fits every bag that
+  has N somewhere: the pattern may take the elements in any order (comm),
+  in any grouping (assoc), and B may be empty (id). One line has replaced
+  a loop.
+)***
+
+*** 3. Equality up to the axioms
+
+red (1 2 3) == (3 2 1) .
+red (1 2 2) == (1 2) .
+
+*** 4. From bags to sets
+
+*** In a set it doesn't matter how often an element occurs. That is one more
+*** equation.
+
+obj SET is
+  pr BAG .
+  var N : Nat .
+  eq N N = N .
+end
+
+red 1 2 2 3 1 .
+red (1 2 2) == (2 1) .
+
+*** 5. What is missing
+
+red 9 in (1 2 3) .
+
+***(
+  The answer is not "false". The expression is left as it is, since no
+  equation speaks about a number that is not there. How can one say
+  "in all other cases"? With a condition: see the next lesson.
+)***

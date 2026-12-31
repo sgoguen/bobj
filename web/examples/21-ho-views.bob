@@ -1,0 +1,104 @@
+***(
+  21. Higher-order views
+
+  In lesson 19 both STACK and QUEUE happened to use the names that the
+  theory asked for. Modules written by other people will not. For ordinary
+  modules the answer was a view. For parameterized modules it is a view
+  between parameterized modules.
+)***
+
+*** 1. The role, and a module that does not know about it
+
+th COLLECTION[X :: TRIV] is
+  sort C .
+  op empty : -> C .
+  op add : Elt C -> C .
+  op both : C C -> C .
+end
+
+obj LIST[X :: TRIV] is
+  sort List .
+  op nil : -> List .
+  op _&_ : Elt List -> List .
+  op _++_ : List List -> List .
+  var E : Elt . vars L M : List .
+  eq nil ++ M = M .
+  eq (E & L) ++ M = E & (L ++ M) .
+end
+
+***(
+  No LIST[NAT] in what follows. The view goes from COLLECTION to LIST, both
+  without their argument.
+)***
+
+view AS-LIST from COLLECTION to LIST is
+  sort C to List .
+  op empty to nil .
+  op add to _&_ .
+  op both to _++_ .
+end
+
+***(
+  It says: for every X, LIST[X] plays the role COLLECTION[X]. The parameter
+  X is matched up without being mentioned.
+)***
+
+*** 2. The program
+
+obj OFFICE[MAKE :: COLLECTION] is
+  pr JOBS is MAKE[NAT] .
+  pr NAMES is MAKE[QID] .
+  op jobs : -> C.JOBS .
+  op names : -> C.NAMES .
+  eq jobs = both(add(10, empty.JOBS), add(20, empty.JOBS)) .
+  eq names = both(add('ann, empty.NAMES), empty.NAMES) .
+end
+
+make LIST-OFFICE is OFFICE[AS-LIST] end
+red jobs .
+red names .
+
+show LIST-OFFICE .
+
+***(
+  In the listing, "add" has become "_&_" in both copies. One view, used at
+  two types.
+)***
+
+*** 3. A second module, a second view
+
+***(
+  A waiting line: who joins goes to the end. Its author called everything
+  by other names again, which does not matter to OFFICE.
+)***
+
+obj LINE[X :: TRIV] is
+  sort Line .
+  op nobody : -> Line .
+  op _then_ : Line Line -> Line [assoc id: nobody] .
+  op here_ : Elt -> Line [prec 5] .
+  op _joins_ : Elt Line -> Line .
+  var E : Elt . var L : Line .
+  eq E joins L = L then here E .
+end
+
+view AS-LINE from COLLECTION to LINE is
+  sort C to Line .
+  op empty to nobody .
+  op add to _joins_ .
+  op both to _then_ .
+end
+
+make LINE-OFFICE is OFFICE[AS-LINE] end
+red jobs .
+red names .
+
+***(
+  Three layers, then:
+    a view               makes one module play a role
+    a parameterized view makes a view for each argument        (lesson 18)
+    a higher-order view  makes a parameterized module play a
+                         parameterized role                    (this one)
+)***
+
+*** Try it: a view from COLLECTION to a module of your own, with other names.

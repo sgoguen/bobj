@@ -1,0 +1,52 @@
+[
+{
+"line": 23,
+"key": "th",
+"out": "==========================================\nth COLLECTION"
+},
+{
+"line": 32,
+"key": "obj",
+"out": "==========================================\nobj STACK"
+},
+{
+"line": 41,
+"key": "obj",
+"out": "==========================================\nobj QUEUE"
+},
+{
+"line": 53,
+"key": "obj",
+"out": "==========================================\nobj OFFICE"
+},
+{
+"line": 68,
+"key": "make",
+"out": "==========================================\nmake BY-STACK"
+},
+{
+"line": 69,
+"key": "red",
+"out": "==========================================\nreduce in BY-STACK : job\nresult NzNat: 30\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 70,
+"key": "red",
+"out": "==========================================\nreduce in BY-STACK : name\nresult Id: 'eve\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 72,
+"key": "make",
+"out": "==========================================\nmake BY-QUEUE"
+},
+{
+"line": 73,
+"key": "red",
+"out": "==========================================\nreduce in BY-QUEUE : job\nresult NzNat: 10\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 74,
+"key": "red",
+"out": "==========================================\nreduce in BY-QUEUE : name\nresult Id: 'ann\nrewrite time: ms       parse time: ms"
+}
+]

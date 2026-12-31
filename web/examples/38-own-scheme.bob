@@ -1,0 +1,115 @@
+***(
+  38. Proofs, and programs that make proofs
+
+  Writing a proof answers one question. Writing a scheme answers: how does
+  one ask such questions? This last lesson of part V writes a new scheme.
+)***
+
+*** 1. The scheme we have, and a claim that does not fit
+
+th NIND is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+end
+
+th TERM[N :: NIND] is
+  op x : -> Nat .
+end
+
+th GOAL[N :: NIND][X :: TERM[N]] is
+  ops l r : -> Nat .
+end
+
+th SCHEME[N :: NIND, G :: GOAL[N]] is
+  pr TERM[N] .
+  pr B is G[view to TERM[N] is op x to 0 . end] .
+  pr H is G[view to TERM[N] is op x to x . end] .
+  pr C is G[view to TERM[N] is op x to s x . end] .
+  let base = l.B == r.B .
+  eq l.H = r.H .
+  let step = l.C == r.C .
+  let proof = base and step .
+end
+
+obj HALVES is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [assoc comm prec 40] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq s M + N = s (M + N) .
+  op half : Nat -> Nat .                  *** rounded down
+  eq half(0) = 0 .
+  eq half(s 0) = 0 .
+  eq half(s s N) = s half(N) .
+  op up : Nat -> Nat .                    *** rounded up
+  eq up(0) = 0 .
+  eq up(s 0) = s 0 .
+  eq up(s s N) = s up(N) .
+end
+
+view HV from NIND to HALVES is sort Nat to Nat . end
+
+*** The claim: half(n) + up(n) = n.
+
+view HALFV from GOAL[HV] to GOAL[HV] is
+  op l to half(x) + up(x) .
+  op r to 0 + x .
+end
+
+make TRY is SCHEME[HV, HALFV] end
+red base .
+red step .
+
+***(
+  The step is stuck at half(s x), because "half" goes down by two and the
+  scheme goes up by one. On paper one would say: "let us go in steps of
+  two". That is another rule of induction, and so another scheme.
+)***
+
+*** 2. Induction in steps of two
+
+th SCHEME-2[N :: NIND, G :: GOAL[N]] is
+  pr TERM[N] .
+  pr B0 is G[view to TERM[N] is op x to 0 . end] .
+  pr B1 is G[view to TERM[N] is op x to s 0 . end] .
+  pr H is G[view to TERM[N] is op x to x . end] .
+  pr C is G[view to TERM[N] is op x to s s x . end] .
+  let base0 = l.B0 == r.B0 .
+  let base1 = l.B1 == r.B1 .
+  eq l.H = r.H .
+  let step = l.C == r.C .
+  let proof = base0 and base1 and step .
+end
+
+make HALF-PROOF is SCHEME-2[HV, HALFV] end
+red proof .
+
+***(
+  The claim, HALFV, did not change. Four copies of it were made this time.
+  The panel shows them, and it knew nothing about SCHEME-2 before.
+)***
+
+*** 3. Two ways to work
+
+***(
+  A proof score      is a text about one theorem. It can be run. To prove
+                     another theorem one copies and edits it.
+  A scheme           is a module that constructs the questions a proof has
+                     to answer, for any claim. It can be passed around, given
+                     a type (GOAL[N] says what fits), and combined.
+
+  In a theorem prover the induction rule is a theorem or a part of the
+  logic, and the prover makes sure that it is used right. BOBJ has no such
+  rule built in. Goguen and Lin showed that a good module system is enough
+  to write it down as a program. What it can not do is to say why the rule
+  is true: that stays with the author (lesson 37).
+
+  This was the idea of part III, used on proofs: find the pattern, name what
+  varies, and make the rest a module.
+)***
+
+*** Try it: a scheme with a second base case that nobody needs. Is it still
+*** sound? Then one with the base case missing.

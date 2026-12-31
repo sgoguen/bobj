@@ -1,0 +1,118 @@
+***(
+  15. Specifying algebraic laws as part of an interface
+
+  An interface in most languages lists names and types. What the operations
+  should do is in the comments. A theory has laws, and code can rely on
+  them. This lesson shows what they are good for, and who checks them.
+)***
+
+*** 1. Code that relies on a law
+
+th MONOID is
+  sort M .
+  op e : -> M .
+  op _*_ : M M -> M [assoc] .
+  var X : M .
+  eq X * e = X .
+  eq e * X = X .
+end
+
+obj POWER[X :: MONOID] is
+  pr NAT .
+  op pow : M Nat -> M .
+  op fast : M Nat -> M .
+  var X : M . var N : Nat .
+  eq pow(X, 0) = e .
+  eq pow(X, 1) = X .
+  eq pow(X, 2) = X * X .
+  eq pow(X, 4) = (X * X) * (X * X) .      *** right because of "assoc"
+  eq fast(X, N) = pow(X, N) .
+end
+
+view PRODUCT from MONOID to NAT is
+  sort M to Nat .
+  op e to 1 .
+  op _*_ to _*_ .
+end
+
+red in POWER[PRODUCT] : pow(3, 4) .
+
+*** 2. Nobody checked
+
+view MISTAKE from MONOID to NAT is
+  sort M to Nat .
+  op e to 1 .                             *** should be 0
+  op _*_ to _+_ .
+end
+
+red in POWER[MISTAKE] : pow(3, 4) .
+red in POWER[MISTAKE] : 5 + 1 .
+
+***(
+  5 + 1 is 5 ? BOBJ took the view, although 1 changes the result of an
+  addition. It checks that the names and the sorts fit, and nothing else.
+  Then the laws of MONOID came along as equations, translated by the view.
+  One of them now says X + 1 = X, and BOBJ believes what it is told.
+
+  That the laws hold is a promise by the author of the view, a proof
+  obligation. An unkept promise makes everything built on it worthless.
+)***
+
+*** 3. Paying the debt
+
+*** Each law, translated by the view, for arbitrary numbers. The constants
+*** x, y and z stand for any three of them.
+
+obj NAT3 is
+  pr NAT .
+  ops x y z : -> Nat .
+end
+
+red x * 1 == x .
+red x * (y * z) == (x * y) * z .
+red x + 1 == x .
+
+***(
+  The first two are true. The third, for the mistaken view, is not shown,
+  and so there is something to look into. (That * is associative was built
+  into NAT.) If all laws reduce to true, then everything that was ever
+  proved about monoids holds for the new one too.
+)***
+
+*** 4. A group, and a small theorem
+
+th GROUP is
+  sort G .
+  op e : -> G .
+  op _*_ : G G -> G [assoc] .
+  op _' : G -> G [prec 5] .               *** the inverse
+  var X : G .
+  [id] eq e * X = X .
+  [inv] eq X ' * X = e .
+end
+
+***(
+  Only a left inverse is demanded: a ' * a is e. Must a * a ' be e as well?
+  It must, but reduction alone does not find it, since the proof has to make
+  the expression longer first. "start" and "apply" let you lead the way. A
+  minus sign uses an equation from right to left. Put the cursor on each
+  line and read the result.
+)***
+
+open GROUP .
+  op a : -> G .
+  start a * a ' .
+  apply -.id at top .
+  apply -.inv with X = (a ') at [1] .
+  apply .inv at [2 .. 3] .
+  apply .id at [2 .. 3] .
+  apply .inv at top .
+close
+
+***(
+  The last result is e. This is a theorem about every group: rotations,
+  permutations, whole numbers with +. It follows from the theory, and nobody
+  has to prove it again for each of them.
+)***
+
+*** Try it: show in the same way that a * e is a.

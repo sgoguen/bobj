@@ -1,0 +1,86 @@
+***(
+  40. Infinite streams
+
+  A list ends. A stream goes on forever: the ticks of a clock, the readings
+  of a sensor. One can not build an endless thing from the bottom up. But one
+  can say what it shows now, and what is left afterwards.
+)***
+
+*** 1. Two observations
+
+bth STREAM[X :: TRIV] is
+  sort Stream .
+  op head_ : Stream -> Elt [prec 15] .
+  op tail_ : Stream -> Stream [prec 15] .
+  op _&_ : Elt Stream -> Stream .
+  var E : Elt . var S : Stream .
+  eq head (E & S) = E .
+  eq tail (E & S) = S .
+end
+
+***(
+  "head" looks at the first element. "tail" leads to another state, the rest.
+  All one can ever learn about a stream is: head, head of tail, head of tail
+  of tail, and so on.
+)***
+
+*** 2. Streams defined by what they show
+
+bth EXAMPLES is
+  pr STREAM[NAT] .
+  ops zeros ones blink : -> Stream .
+  op from_ : Nat -> Stream [prec 15] .
+  var N : Nat .
+
+  eq head zeros = 0 .
+  eq tail zeros = zeros .
+
+  eq head ones = 1 .
+  eq tail ones = ones .
+
+  eq head blink = 0 .                     *** 0 1 0 1 0 1 ...
+  eq head tail blink = 1 .
+  eq tail tail blink = blink .
+
+  eq head from N = N .                    *** N, N+1, N+2, ...
+  eq tail from N = from (s N) .
+end
+
+red head tail tail tail blink .
+red head tail tail tail from 5 .
+
+***(
+  The equation "tail zeros = zeros" does not make BOBJ run forever, since a
+  "tail" is used up at each step. Data are defined by the ways to build them
+  (0, s). Streams are defined by the ways to look at them (head, tail). In
+  Haskell the first are "data", and lazy lists are a little like the second.
+)***
+
+*** 3. Functions on streams
+
+bth ZIP is
+  pr EXAMPLES .
+  op zip : Stream Stream -> Stream .      *** take turns
+  op plus-one_ : Stream -> Stream [prec 15] .
+  vars S T : Stream .
+  eq head zip(S, T) = head S .
+  eq tail zip(S, T) = zip(T, tail S) .
+  eq head plus-one S = s head S .
+  eq tail plus-one S = plus-one tail S .
+end
+
+red head tail tail tail zip(from 0, from 10) .
+
+*** 4. The question
+
+*** Taking turns between 0 0 0 ... and 1 1 1 ... gives 0 1 0 1 ...
+
+red zip(zeros, ones) == blink .
+
+***(
+  "false" again, though the streams look the same at every place. No finite
+  number of steps with "red" can show it. The next lesson can.
+)***
+
+*** Try it: a stream of the even numbers, and an experiment that tells it
+*** from the stream "from 0".

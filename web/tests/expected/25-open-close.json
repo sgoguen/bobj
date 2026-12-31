@@ -1,0 +1,82 @@
+[
+{
+"line": 10,
+"key": "obj",
+"out": "==========================================\nobj PEANO"
+},
+{
+"line": 20,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 21,
+"key": "ops",
+"out": "==========================================\nops a b : -> Nat"
+},
+{
+"line": 22,
+"key": "eq",
+"out": "==========================================\neq a + b = b + a"
+},
+{
+"line": 23,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s a) + b == s (b + a)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 24,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 34,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s 0) + 0\nresult Nat: s 0\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 38,
+"key": "red",
+"out": "==========================================\nErrors at the following token(s): a, b, when parsing \"a + b\" at line 38."
+},
+{
+"line": 49,
+"key": "obj",
+"out": "==========================================\nobj ZERO-TEST"
+},
+{
+"line": 59,
+"key": "open",
+"out": "==========================================\nopen ZERO-TEST"
+},
+{
+"line": 60,
+"key": "red",
+"out": "==========================================\nreduce in ZERO-TEST : zero?(0) or pos?(0)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 61,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 63,
+"key": "open",
+"out": "==========================================\nopen ZERO-TEST"
+},
+{
+"line": 64,
+"key": "op",
+"out": "==========================================\nop m : -> Nat"
+},
+{
+"line": 65,
+"key": "red",
+"out": "==========================================\nreduce in ZERO-TEST : zero?(s m) or pos?(s m)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 66,
+"key": "close",
+"out": "==========================================\nclose"
+}
+]

@@ -1,0 +1,75 @@
+***(
+  2. Equations as executable specifications
+
+  An equation says that two expressions mean the same thing. BOBJ also runs
+  it: it looks for a place where the left side fits, and writes the right
+  side there instead. When nothing fits any more, that is the answer.
+)***
+
+*** 1. From meaning to running
+
+obj LIGHT is
+  sort Colour .
+  ops stop wait go : -> Colour .
+  op next : Colour -> Colour .
+
+  eq next(stop) = go .
+  eq next(go) = wait .
+  eq next(wait) = stop .
+end
+
+red next(stop) .
+red next(next(next(stop))) .
+
+***(
+  Put the cursor on the last command and open the steps in the panel. Each
+  step names the equation that was used. Nobody wrote a program that calls
+  "next" three times. There are three facts, and the machine used them.
+)***
+
+*** 2. Variables stand for anything
+
+obj SWITCH is
+  sorts Lamp Switch .
+  ops on off : -> Lamp .
+  op flip : Lamp -> Lamp .
+  var L : Lamp .                       *** L is any lamp, not a storage place
+
+  eq flip(on) = off .
+  eq flip(off) = on .
+  op twice : Lamp -> Lamp .
+  eq twice(L) = flip(flip(L)) .
+end
+
+red twice(off) .
+
+*** 3. Asking whether two things are equal
+
+***(
+  "==" reduces both sides and compares the results. It gives true or false,
+  which come from the module BOOL that every module has from the start.
+)***
+
+red twice(on) == on .
+red flip(on) == on .
+
+*** 4. What "false" does not mean
+
+*** Here "lamp" is some lamp that we know nothing about.
+
+open SWITCH .
+  op lamp : -> Lamp .
+  red twice(lamp) == lamp .
+close
+
+***(
+  For each of the two lamps, twice(L) is L. Yet the answer is false: the
+  two sides reduce to flip(flip(lamp)) and lamp, and these are different
+  texts. So "true" means "the equations show that they are equal", while
+  "false" only means "reduction did not show it". A large part of this
+  course is about the space between the two.
+)***
+
+*** Try it: add  eq flip(flip(L)) = L .  to SWITCH, and look at the last
+*** answer again. Is the new equation a new fact, or did it follow from the
+*** others already?

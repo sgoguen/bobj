@@ -1,0 +1,19 @@
+obj LAZY is pr NAT .
+  sort L .
+  op nil : -> L .
+  op cons : Nat L -> L [strat (1 0)] .
+  op from : Nat -> L .
+  op take : Nat L -> L .
+  op if3 : Bool Nat Nat -> Nat [strat (1 0)] .
+  vars N M : Nat . var S : L .
+  eq from(N) = cons(N, from(N + 1)) .
+  eq take(0, S) = nil .
+  eq take(s N, cons(M, S)) = cons(M, take(N, S)) .
+  eq if3(true, N, M) = N .
+  eq if3(false, N, M) = M .
+end
+red from(1 + 1) .
+red take(2, from(0)) .
+red if3(1 == 1, 2 + 3, 4 + 5) .
+red if3(1 == 2, 2 + 3, 4 + 5) .
+red cons(1 + 1, cons(2 + 2, nil)) .

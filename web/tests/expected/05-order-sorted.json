@@ -1,0 +1,37 @@
+[
+{
+"line": 12,
+"key": "obj",
+"out": "==========================================\nobj LIST"
+},
+{
+"line": 30,
+"key": "red",
+"out": "==========================================\nreduce in LIST : head (3 1 4)\nresult NzNat: 3\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 31,
+"key": "red",
+"out": "==========================================\nreduce in LIST : length (3 1 4 1 5)\nresult NzNat: 5\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 41,
+"key": "red",
+"out": "==========================================\nreduce in LIST : 3 1 4\nresult NeList: 3 1 4\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 42,
+"key": "red",
+"out": "==========================================\nreduce in LIST : tail (3 1 4)\nresult NeList: 1 4\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 53,
+"key": "red",
+"out": "==========================================\nreduce in LIST : head (tail (3 1 4))\nresult NzNat: 1\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 58,
+"key": "red",
+"out": "==========================================\nreduce in LIST : head (tail 3)\nresult Nat: head r:List>NeList(nil)\nrewrite time: ms       parse time: ms"
+}
+]

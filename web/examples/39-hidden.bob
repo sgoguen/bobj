@@ -1,0 +1,80 @@
+***(
+  39. Hidden sorts: things we only see from outside
+
+  Numbers and lists are values: we know what they are made of. An object
+  with a state is different. All we can do is press its buttons and look at
+  its display.
+)***
+
+*** 1. A counter
+
+***(
+  "bth" starts a behavioral theory. The sort it declares is hidden: it is
+  the sort of states. The sorts it imports are visible: they are the data
+  that one can see on the display.
+)***
+
+bth COUNTER is
+  pr NAT .
+  sort Counter .
+  op new : -> Counter .
+  op show_ : Counter -> Nat [prec 15] .       *** the display
+  op up_ : Counter -> Counter [prec 15] .     *** a button
+  op reset_ : Counter -> Counter [prec 15] .  *** another one
+  var C : Counter .
+  eq show new = 0 .
+  eq show up C = s show C .
+  eq show reset C = 0 .
+end
+
+red show up up new .
+red show up reset up up new .
+
+***(
+  Compare with an "obj". There we would write  eq reset C = new .  Here no
+  equation says what a state is. They all begin with "show": they only say
+  what can be seen. How a counter does it is its own business.
+)***
+
+*** 2. Are two states the same?
+
+red reset up new == new .
+
+***(
+  "false": as terms they are different, and no equation makes them equal.
+  And rightly so. An implementation may well remember that it was reset.
+
+  But nobody could notice. Whatever buttons are pressed afterwards, the
+  display is the same:
+)***
+
+red show reset up new == show new .
+red show up reset up new == show up new .
+red show up up reset up new == show up up new .
+
+***(
+  States that no experiment can tell apart are called behaviorally
+  equivalent. An experiment is a number of button presses and a look at the
+  display. There are infinitely many, and three of them are no proof.
+)***
+
+*** 3. cred: equal for every experiment
+
+cred reset up new == new .
+
+***(
+  "cred" shows it for all experiments at once. How that is possible is the
+  subject of the next lessons. For now compare: "red" asked whether the terms
+  have the same normal form, "cred" whether anybody can see a difference.
+)***
+
+open COUNTER .
+  op c : -> Counter .
+  cred reset c == new .
+  cred up c == c .
+close
+
+***( The last one is false, and a look at the display shows why. )***
+
+*** Try it: a second display,  op color_ : Counter -> Bool  that changes with
+*** each "up". Is reset up new still like new?

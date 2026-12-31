@@ -1,0 +1,77 @@
+***(
+  4. Mixfix syntax
+
+  The names of operations may have places for their arguments anywhere, not
+  only after the name. An underscore marks a place. So a module can bring
+  the notation of its subject along.
+)***
+
+*** 1. Writing the way the subject is written
+
+obj LOGIC is
+  sort Prop .
+  ops p q r : -> Prop .
+  op not_ : Prop -> Prop [prec 10] .
+  op _and_ : Prop Prop -> Prop [prec 20] .
+  op _or_ : Prop Prop -> Prop [prec 30] .
+  op if_then_ : Prop Prop -> Prop [prec 40] .
+  vars A B : Prop .
+
+  eq if A then B = not A or B .
+  eq not not A = A .
+  eq not(A and B) = not A or not B .
+  eq not(A or B) = not A and not B .
+end
+
+red if p then q .
+red not if p then q .
+red not(p and q or not r) .
+
+*** 2. Who takes what: precedence
+
+***(
+  In p and q or r, both "and" and "or" could take q. The number after
+  "prec" decides: the lower one binds more tightly, so it is (p and q) or r.
+  "parse" shows how an expression was read, without reducing it.
+)***
+
+parse p and q or r .
+parse p and (q or r) .
+
+*** 3. When the reader cannot decide
+
+*** Without a precedence, an expression can have more than one reading. BOBJ
+*** does not choose for you:
+
+obj ARROWS is
+  sort Type .
+  ops int bool : -> Type .
+  op _=>_ : Type Type -> Type .
+end
+
+red int => int => bool .
+
+*** "gather (e E)" says that only the right argument may be another arrow
+*** without parentheses. This is how arrows of types are read in ML.
+
+obj ARROWS2 is
+  sort Type .
+  ops int bool : -> Type .
+  op _=>_ : Type Type -> Type [gather (e E)] .
+end
+
+red int => int => bool .
+
+*** 4. Any words will do
+
+obj MESSAGES is
+  pr QID .                               *** words that begin with a quote
+  sorts Person Message .
+  subsort Id < Person .
+  op _tells_that_is late : Person Person Person -> Message .
+end
+
+red 'ann tells 'bob that 'carl is late .
+
+*** Try it: give LOGIC an operation _iff_ that is defined with "if", and
+*** choose its precedence.

@@ -1,0 +1,88 @@
+***(
+  17. Partial application of modules
+
+  In a functional language a function of two arguments can be given just one
+  of them, and the result is a function that waits for the other. BOBJ has
+  the same for modules: put the parameters in several groups of brackets.
+)***
+
+*** 1. Two groups
+
+th MONOID is
+  sort M .
+  op e : -> M .
+  op _*_ : M M -> M .
+end
+
+th FUN[X :: TRIV, M :: MONOID] is
+  op f_ : Elt.X -> M.M [prec 15] .
+end
+
+obj FOLD[X :: TRIV, M :: MONOID][F :: FUN[X, M]] is
+  sort List .
+  subsort Elt.X < List .
+  op nil : -> List .
+  op _,_ : List List -> List [assoc id: nil] .
+  op total_ : List -> M.M [prec 15] .
+  var E : Elt.X . var L : List .
+  eq total nil = e .
+  eq total (E, L) = f E * total L .
+end
+
+show FOLD .
+
+***(
+  Think of   fold : (X, M) -> (X -> M) -> List X -> M
+  The first group says what the elements are and how results are combined.
+  The second says what each element contributes.
+)***
+
+*** 2. Only the first group
+
+view PLUS from MONOID to NAT is
+  sort M to Nat .
+  op e to 0 .
+  op _*_ to _+_ .
+end
+
+make SUM-OF is FOLD[NAT, PLUS] end
+
+show SUM-OF .
+
+***(
+  SUM-OF still has a parameter. Look at its type in the panel: it was
+  FUN[X, M], and now both are filled in. The module knows how to add up; it
+  does not know yet what.
+)***
+
+*** 3. The rest, twice
+
+obj NUMBERS is
+  pr NAT .
+  ops one_ square_ : Nat -> Nat [prec 15] .
+  var N : Nat .
+  eq one N = 1 .
+  eq square N = N * N .
+end
+
+***(
+  A view from FUN[NAT, PLUS]: a theory can be partly or wholly filled in
+  before the view starts from it.
+)***
+
+view ONE from FUN[NAT, PLUS] to NUMBERS is op f_ to one_ . end
+view SQUARE from FUN[NAT, PLUS] to NUMBERS is op f_ to square_ . end
+
+make COUNT is SUM-OF[ONE] end
+red total (5, 6, 7) .
+
+make SQUARES is SUM-OF[SQUARE] end
+red total (5, 6, 7) .
+
+***(
+  This is currying, one level up. The comparison breaks down in one place:
+  the order of the groups is fixed by the author of FOLD, and there is no
+  "lambda" for modules with which a user could change it.
+)***
+
+*** Try it: a view for * and 1, and with it the product of the squares.

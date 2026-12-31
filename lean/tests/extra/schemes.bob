@@ -1,0 +1,163 @@
+***(
+  37. When the scheme says no, and when it says yes too easily
+
+  A tool is understood when one knows how it fails.
+)***
+
+th NIND is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+end
+
+th TERM[N :: NIND] is
+  op x : -> Nat .
+end
+
+th GOAL[N :: NIND][X :: TERM[N]] is
+  ops l r : -> Nat .
+end
+
+th SCHEME[N :: NIND, G :: GOAL[N]] is
+  pr TERM[N] .
+  pr B is G[view to TERM[N] is op x to 0 . end] .
+  pr H is G[view to TERM[N] is op x to x . end] .
+  pr C is G[view to TERM[N] is op x to s x . end] .
+  let base = l.B == r.B .
+  eq l.H = r.H .
+  let step = l.C == r.C .
+  let proof = base and step .
+end
+
+obj NUMBERS is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [assoc comm prec 40] .
+  op _*_ : Nat Nat -> Nat [assoc comm prec 20] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq s M + N = s (M + N) .
+  eq 0 * N = 0 .
+  eq s M * N = M * N + N .
+  op sum : Nat -> Nat .
+  eq sum(0) = 0 .
+  eq sum(s N) = s N + sum(N) .
+  op cubes : Nat -> Nat .
+  eq cubes(0) = 0 .
+  eq cubes(s N) = s N * s N * s N + cubes(N) .
+end
+
+view NINDV from NIND to NUMBERS is
+  sort Nat to Nat .
+end
+
+*** 1. A false claim
+
+***( 0 + 1 + ... + n = n * n. True for 0 and for 1, but not for 2. )***
+
+view WRONGV from GOAL[NINDV] to GOAL[NINDV] is
+  op l to sum(x) .
+  op r to x * x .
+end
+make WRONG-PROOF is SCHEME[NINDV, WRONGV] end
+red base .
+red step .
+red proof .
+
+***(
+  The base is true and the step is not. The steps of "red step" show where
+  the two sides part.
+)***
+
+*** 2. A true claim that the scheme does not get
+
+***(
+  The cubes: 1 + 8 + 27 = 36, which is (1 + 2 + 3) times itself. It is true
+  for every n.
+)***
+
+view CUBEV from GOAL[NINDV] to GOAL[NINDV] is
+  op l to cubes(x) .
+  op r to sum(x) * sum(x) .
+end
+make CUBE-PROOF is SCHEME[NINDV, CUBEV] end
+red base .
+red step .
+
+***(
+  "false", for a true theorem. The right side of the step still contains
+  sum(x) several times, and the way on would be the theorem of lesson 35,
+  used as a lemma. "false" means: not shown like this. Lesson 23 said so,
+  and a scheme does not change it.
+)***
+
+*** 3. A broken scheme
+
+***(
+  Whoever writes a scheme can get it wrong, for all its users at once. Here
+  the author put the hypothesis at s x.
+)***
+
+th BROKEN[N :: NIND, G :: GOAL[N]] is
+  pr TERM[N] .
+  pr B is G[view to TERM[N] is op x to 0 . end] .
+  pr H is G[view to TERM[N] is op x to s x . end] .
+  pr C is G[view to TERM[N] is op x to s x . end] .
+  let base = l.B == r.B .
+  eq l.H = r.H .
+  let step = l.C == r.C .
+  let proof = base and step .
+end
+
+make NONSENSE is BROKEN[NINDV, WRONGV] end
+red proof .
+
+***( "true", for the false claim of part 1. )***
+
+*** 4. A good scheme in the wrong place
+
+***(
+  WITH-INF has the numbers and one element more, infinity. There is a 0 and
+  there is an s, so a view from NIND exists. But inf can not be reached from
+  0 by adding "s".
+)***
+
+obj WITH-INF is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op inf : -> Nat .
+  op far : Nat -> Nat .                   *** 0 for numbers, s 0 for inf
+  var N : Nat .
+  eq far(0) = 0 .
+  eq far(s N) = far(N) .
+  eq far(inf) = s 0 .
+end
+
+view INFV from NIND to WITH-INF is sort Nat to Nat . end
+
+view NEARV from GOAL[INFV] to GOAL[INFV] is
+  op l to far(x) .
+  op r to far(0) .
+end
+make NEAR-PROOF is SCHEME[INFV, NEARV] end
+red proof .
+
+*** "far(x) = 0 for every x", says the scheme. But:
+
+red in WITH-INF : far(inf) == far(0) .
+
+***(
+  The scheme is right and the calculation is right. The mistake is the view
+  INFV: it says that WITH-INF is a place where induction holds. NIND can not
+  express that condition, so BOBJ could not object.
+
+  Who is responsible for what:
+    BOBJ                 the calculations, and putting the modules together
+    author of SCHEME     that the pattern is a valid rule
+    author of NINDV      that the module has no elements but 0, s 0, ...
+    author of SUMV       that l and r say what the theorem says
+)***
+
+*** Try it: which of the four was at fault in part 3?

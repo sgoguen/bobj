@@ -1,0 +1,67 @@
+[
+{
+"line": 12,
+"key": "th",
+"out": "==========================================\nth COLLECTION"
+},
+{
+"line": 19,
+"key": "obj",
+"out": "==========================================\nobj LIST"
+},
+{
+"line": 34,
+"key": "view",
+"out": "==========================================\nview AS-LIST"
+},
+{
+"line": 48,
+"key": "obj",
+"out": "==========================================\nobj OFFICE"
+},
+{
+"line": 57,
+"key": "make",
+"out": "==========================================\nmake LIST-OFFICE"
+},
+{
+"line": 58,
+"key": "red",
+"out": "==========================================\nreduce in LIST-OFFICE : jobs\nresult List: 10 & (20 & nil)\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 59,
+"key": "red",
+"out": "==========================================\nreduce in LIST-OFFICE : names\nresult List: 'ann & nil\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 61,
+"key": "show",
+"out": "==========================================\n\ndth LIST-OFFICE is\n   sorts List.JOBS List.NAMES  .\n   ops nil names : -> List.NAMES .\n   ops nil jobs : -> List.JOBS .\n   op _ & _ : Nat List.JOBS -> List.JOBS [prec 41] .\n   op _ ++ _ : List.JOBS List.JOBS -> List.JOBS [prec 41] .\n   op _ & _ : Id List.NAMES -> List.NAMES [prec 41] .\n   op _ ++ _ : List.NAMES List.NAMES -> List.NAMES [prec 41] .\n   eq jobs = (10 & nil) ++ (20 & nil) .\n   eq names = ('ann & nil) ++ nil .\n   eq nil ++ M = M .\n   eq (E & L) ++ M = E & (L ++ M) .\n   eq nil ++ M = M .\n   eq (E & L) ++ M = E & (L ++ M) .\nend"
+},
+{
+"line": 75,
+"key": "obj",
+"out": "==========================================\nobj LINE"
+},
+{
+"line": 85,
+"key": "view",
+"out": "==========================================\nview AS-LINE"
+},
+{
+"line": 92,
+"key": "make",
+"out": "==========================================\nmake LINE-OFFICE"
+},
+{
+"line": 93,
+"key": "red",
+"out": "==========================================\nreduce in LINE-OFFICE : jobs\nresult Line: (here 10) then (here 20)\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 94,
+"key": "red",
+"out": "==========================================\nreduce in LINE-OFFICE : names\nresult Line: here 'ann\nrewrite time: ms       parse time: ms"
+}
+]

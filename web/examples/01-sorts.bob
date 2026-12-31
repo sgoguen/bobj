@@ -1,0 +1,60 @@
+***(
+  1. Sorts, constants and operations
+
+  Most languages ask you to say how a thing is stored and how to compute
+  with it. Algebraic specification begins somewhere else: say which kinds
+  of things there are, and how to write them down. Nothing more is needed
+  to have a small world to talk about.
+)***
+
+*** 1. A kind of thing, and three of them
+
+obj LIGHT is
+  sort Colour .                        *** a sort is a name for a kind of thing
+  ops stop wait go : -> Colour .       *** constants: nothing before the arrow
+end
+
+*** "reduce" asks for the simplest form of an expression. A constant is
+*** already as simple as it gets.
+
+red wait .
+
+***(
+  You might think of an enumeration, and here that is right. But notice
+  what we did not say: no numbers behind the names, no memory layout. We
+  have three expressions of sort Colour, and that is all there is to know.
+)***
+
+*** 2. Operations build expressions
+
+obj JUNCTION is
+  pr LIGHT .                           *** "protecting": use LIGHT as it is
+  sort Junction .
+  op crossing : Colour Colour -> Junction .
+  op turned : Junction -> Junction .
+end
+
+red crossing(stop, go) .
+red turned(turned(crossing(stop, go))) .
+
+***(
+  Coming from another language, you may expect "turned" to do something.
+  It has no body, so it is not a function that waits for one. It is a way
+  to write a larger expression from a smaller one, like a constructor. An
+  expression built like this is called a term. The next lesson gives terms
+  a meaning, by saying which of them are equal.
+)***
+
+*** 3. Sorts catch nonsense
+
+*** The next line does not fit together: "crossing" wants two colours. The
+*** error is part of the lesson.
+
+red crossing(stop, turned(stop)) .
+
+*** Put the cursor on JUNCTION above. The panel lists its sorts, its
+*** operations with their arguments and results (together these are its
+*** signature), and what it took from LIGHT.
+
+*** Try it: add a constant "blinking", or an operation that joins two junctions
+*** to a road.

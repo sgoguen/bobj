@@ -1,0 +1,57 @@
+[
+{
+"line": 11,
+"key": "th",
+"out": "==========================================\nth MONOID"
+},
+{
+"line": 17,
+"key": "obj",
+"out": "==========================================\nobj LIST"
+},
+{
+"line": 24,
+"key": "view",
+"out": "==========================================\nview JOIN"
+},
+{
+"line": 38,
+"key": "obj",
+"out": "==========================================\nobj THREE"
+},
+{
+"line": 44,
+"key": "red",
+"out": "==========================================\nreduce in THREE[JOIN[NAT]] : cube(1 , 2)\nresult List: 1 , 2 , 1 , 2 , 1 , 2\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 45,
+"key": "red",
+"out": "==========================================\nreduce in THREE[JOIN[QID]] : cube('ho)\nresult List: 'ho , 'ho , 'ho\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 57,
+"key": "obj",
+"out": "==========================================\nobj PAIR"
+},
+{
+"line": 67,
+"key": "view",
+"out": "==========================================\nview BOTH"
+},
+{
+"line": 73,
+"key": "obj",
+"out": "==========================================\nobj SUMS"
+},
+{
+"line": 79,
+"key": "view",
+"out": "==========================================\nview PLUS"
+},
+{
+"line": 85,
+"key": "red",
+"out": "==========================================\nreduce in THREE[BOTH[PLUS, JOIN[QID]]] : cube(< 5 ; 'ho >)\nresult Pair: < 15 ; ('ho , 'ho , 'ho) >\nrewrite time: ms       parse time: ms"
+}
+]

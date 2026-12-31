@@ -1,0 +1,72 @@
+[
+{
+"line": 16,
+"key": "th",
+"out": "==========================================\nth NIND"
+},
+{
+"line": 33,
+"key": "obj",
+"out": "==========================================\nobj NUMBERS"
+},
+{
+"line": 49,
+"key": "view",
+"out": "==========================================\nview NINDV"
+},
+{
+"line": 58,
+"key": "th",
+"out": "==========================================\nth TERM"
+},
+{
+"line": 74,
+"key": "make",
+"out": "==========================================\nmake X"
+},
+{
+"line": 76,
+"key": "show",
+"out": "==========================================\n\nth X is\n   sort Nat  .\n   ops 0 x : -> Nat .\n   op s _ : Nat -> Nat [prec 10] .\n   op _ + _ : Nat Nat -> Nat [assoc comm prec 40] .\n   op _ * _ : Nat Nat -> Nat [assoc comm prec 20] .\n   op sum : Nat -> Nat .\n   eq 0 + N = N .\n   eq (s M) + N = s (M + N) .\n   eq 0 * N = 0 .\n   eq (s M) * N = (M * N) + N .\n   eq sum(0) = 0 .\n   eq sum(s N) = (s N) + sum(N) .\nend"
+},
+{
+"line": 77,
+"key": "red",
+"out": "==========================================\nreduce in X : x + 0\nresult Nat: x\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 81,
+"key": "obj",
+"out": "==========================================\nobj AFTER-NEXT"
+},
+{
+"line": 86,
+"key": "view",
+"out": "==========================================\nview ZERO"
+},
+{
+"line": 87,
+"key": "view",
+"out": "==========================================\nview NEXT"
+},
+{
+"line": 89,
+"key": "make",
+"out": "==========================================\nmake AT-ZERO"
+},
+{
+"line": 90,
+"key": "red",
+"out": "==========================================\nreduce in AT-ZERO : seen\nresult Nat: s (s 0)\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 92,
+"key": "make",
+"out": "==========================================\nmake AT-NEXT"
+},
+{
+"line": 93,
+"key": "red",
+"out": "==========================================\nreduce in AT-NEXT : seen\nresult Nat: s (s (s x))\nrewrite time: ms       parse time: ms"
+}
+]

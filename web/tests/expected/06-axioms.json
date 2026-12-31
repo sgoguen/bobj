@@ -1,0 +1,67 @@
+[
+{
+"line": 12,
+"key": "obj",
+"out": "==========================================\nobj BAG0"
+},
+{
+"line": 22,
+"key": "red",
+"out": "==========================================\nreduce in BAG0 : 1 in (1 2)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 23,
+"key": "red",
+"out": "==========================================\nreduce in BAG0 : 2 in (1 2)\nresult Bool: 2 in (1 2)\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 27,
+"key": "obj",
+"out": "==========================================\nobj BAG"
+},
+{
+"line": 42,
+"key": "red",
+"out": "==========================================\nreduce in BAG : 2 in (1 2)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 43,
+"key": "red",
+"out": "==========================================\nreduce in BAG : 2 in (5 4 3 2 1)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 44,
+"key": "red",
+"out": "==========================================\nreduce in BAG : size (7 7 7)\nresult NzNat: 3\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 55,
+"key": "red",
+"out": "==========================================\nreduce in BAG : 1 2 3 == 3 2 1\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 56,
+"key": "red",
+"out": "==========================================\nreduce in BAG : 1 2 2 == 1 2\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 63,
+"key": "obj",
+"out": "==========================================\nobj SET"
+},
+{
+"line": 69,
+"key": "red",
+"out": "==========================================\nreduce in SET : 1 2 2 3 1\nresult Bag: 1 2 3\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 70,
+"key": "red",
+"out": "==========================================\nreduce in SET : 1 2 2 == 2 1\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 74,
+"key": "red",
+"out": "==========================================\nreduce in SET : 9 in (1 2 3)\nresult Bool: 9 in (1 2 3)\nrewrite time: ms       parse time: ms"
+}
+]

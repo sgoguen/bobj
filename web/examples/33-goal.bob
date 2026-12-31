@@ -1,0 +1,109 @@
+***(
+  33. GOAL: a claim that waits for a number
+
+  The claim is needed three times, with 0, with x and with s x. So it has to
+  be a module with a parameter.
+)***
+
+th NIND is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+end
+
+th TERM[N :: NIND] is
+  op x : -> Nat .
+end
+
+*** 1. Two sides and two groups of parameters
+
+th GOAL[N :: NIND][X :: TERM[N]] is
+  ops l r : -> Nat .
+end
+
+***(
+  A goal has a left side l and a right side r. There are two parameters, N
+  for the numbers and X for the element that the claim is about.
+
+  Why two groups of brackets, and not GOAL[N :: NIND, X :: TERM[N]]? Because
+  the two are filled in at different moments. N is known when the theorem is
+  stated. X is filled in by the scheme, three times, and the user never sees
+  it. With two groups, GOAL[N] is something in its own right:
+
+      GOAL       numbers -> element -> claim
+      GOAL[N]               element -> claim
+
+  GOAL[N] is a property of numbers. In a theorem prover its type would be
+  written  Nat -> Prop.
+)***
+
+*** 2. Partial instantiation
+
+obj NUMBERS is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [assoc comm prec 40] .
+  op _*_ : Nat Nat -> Nat [assoc comm prec 20] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq s M + N = s (M + N) .
+  eq 0 * N = 0 .
+  eq s M * N = M * N + N .
+  op sum : Nat -> Nat .
+  eq sum(0) = 0 .
+  eq sum(s N) = s N + sum(N) .
+end
+
+view NINDV from NIND to NUMBERS is
+  sort Nat to Nat .
+end
+
+make NUMBER-GOAL is GOAL[NINDV] end
+
+show NUMBER-GOAL .
+
+***(
+  Look at the first line of the listing: one parameter is left, X, and its
+  type is now TERM[NINDV], an element of NUMBERS. The operations + and sum
+  are there, since N was filled in with NUMBERS. The panel for "make"
+  shows the same: what was filled in, and what remains.
+)***
+
+*** 3. A particular claim
+
+***(
+  A claim is a view: it says what l and r stand for. The expressions may use
+  everything in NUMBERS, and x.
+)***
+
+view SUMV from GOAL[NINDV] to GOAL[NINDV] is
+  op l to sum(x) + sum(x) .
+  op r to x * s x .
+end
+
+***(
+  Compare this with  "sum(n) + sum(n) = n * s n"  on paper. The view has the
+  same content, written once, and x is a gap that can be filled.
+
+  It goes from GOAL[NINDV] to GOAL[NINDV], both with the parameter X still
+  open. So it is a view between parameterized modules, as in lesson 21.
+)***
+
+*** 4. Filling the gap by hand
+
+***( What the scheme will do, here for one case. )***
+
+th CLAIM-AT-TWO[N :: NIND, G :: GOAL[N]] is
+  pr TWO is G[view to TERM[N] is op x to s s 0 . end] .
+  let left = l .
+  let right = r .
+end
+
+make SUM-AT-TWO is CLAIM-AT-TWO[NINDV, SUMV] end
+
+red left .
+red right .
+red left == right .
+
+*** Try it: the claim at s s s 0. Then a claim of your own instead of SUMV.

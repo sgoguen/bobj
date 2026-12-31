@@ -1,0 +1,77 @@
+***(
+  12. Parameterized modules
+
+  Lists of numbers and lists of words are the same thing, apart from what is
+  in them. So leave that open, and give it a name. This is where theories
+  begin to work: they say what may be filled in.
+)***
+
+*** 1. A module with a hole
+
+obj LIST[X :: TRIV] is
+  pr NAT .
+  sort List .
+  subsort Elt < List .
+  op nil : -> List .
+  op __ : List List -> List [assoc id: nil prec 30] .
+  op reverse : List -> List .
+  op length : List -> Nat .
+  var E : Elt . var L : List .
+  eq reverse(nil) = nil .
+  eq reverse(E L) = reverse(L) E .
+  eq length(nil) = 0 .
+  eq length(E L) = 1 + length(L) .
+end
+
+***(
+  X is the parameter, and TRIV is a theory that BOBJ brings along: one sort,
+  called Elt, and no demands at all. If you know generics, read
+  "class List<X>". If you know ML, read "functor List (X : TRIV)".
+)***
+
+show TRIV .
+
+*** 2. Filling it in
+
+red in LIST[NAT] : reverse(1 2 3) .
+red in LIST[QID] : reverse('to 'be 'or 'not) .
+
+*** Put the cursor on such a command. The panel shows what Elt became.
+
+*** 3. Demands on the parameter
+
+*** To sort, elements must be comparable. TRIV does not say that, so we write
+*** a theory that does.
+
+th ORDERED is
+  sort Elt .
+  op _<=_ : Elt Elt -> Bool .
+  vars A B C : Elt .
+  eq A <= A = true .
+  cq A <= C = true if A <= B and B <= C .
+end
+
+***(
+  BOBJ warns: the last equation mentions B in its condition, and matching
+  cannot find a B. It keeps the law as a statement, and doesn't use it as a
+  rule. That is what we want here: it is a demand, and no recipe.
+)***
+
+obj SORT[X :: ORDERED] is
+  pr LIST[X] .
+  op insert : Elt List -> List .
+  op sort_ : List -> List [prec 40] .
+  vars A B : Elt . var L : List .
+  eq insert(A, nil) = A .
+  eq insert(A, B L) = if A <= B then A B L else B insert(A, L) fi .
+  eq sort nil = nil .
+  eq sort(A L) = insert(A, sort L) .
+end
+
+red in SORT[NAT] : sort(3 1 2) .
+
+***(
+  How did BOBJ know that <= of ORDERED means <= of NAT? The names agree, so
+  it could guess. When they don't, or when you want another order, you have
+  to say what goes where. That is a view.
+)***

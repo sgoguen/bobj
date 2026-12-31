@@ -1,0 +1,74 @@
+***(
+  9. Objects versus theories
+
+  So far each module described one thing: these numbers, that list. Often
+  you want to describe a role instead, which many things can play. In Java
+  or Go that is an interface, in Haskell a type class, in ML a signature.
+  In BOBJ it is a theory.
+)***
+
+*** 1. An interface with laws
+
+th MONOID is
+  sort M .
+  op e : -> M .
+  op _*_ : M M -> M [assoc] .
+  var X : M .
+  eq e * X = X .
+  eq X * e = X .
+end
+
+***(
+  A monoid is anything with a way to combine two of its elements, where
+  grouping does not matter, and with an element that changes nothing. The
+  first three lines could be an interface in any language. The rest could
+  not: the equations are part of it.
+)***
+
+*** 2. Things that play the role
+
+*** All of these are monoids. We will say so formally in lesson 13.
+
+red in NAT : 0 + 7 .                    *** numbers with + and 0
+red in NAT : 1 * 7 .                    *** the same numbers with * and 1
+red true and false .                    *** truth values with "and" and true
+
+obj WORD is
+  sort Word .
+  ops a b c : -> Word .
+  op empty : -> Word .
+  op __ : Word Word -> Word [assoc id: empty] .
+end
+
+red a b empty c .                       *** words, joined; the order matters
+
+*** 3. Calculating in a theory
+
+*** A theory can be reduced in as well. The constant x is an element of some
+*** monoid, and nobody says which one.
+
+open MONOID .
+  ops x y : -> M .
+  red e * x * e * y .
+  red x * y == y * x .
+close
+
+***(
+  The first result holds in every monoid there is. The second is false, and
+  this time that is the truth: among the words above, a b and b a differ.
+  An equation that is reduced to true in a theory holds for everything that
+  plays the role, including things nobody has thought of yet.
+)***
+
+*** 4. The difference
+
+***(
+    obj  describes one particular thing, up to the names of its elements.
+         You run it.
+    th   describes a role, and the class of all things that can play it.
+         You make demands with it.
+
+  The next lesson says more exactly what "one particular thing" means.
+)***
+
+*** Try it: write a theory for a sort with a smallest element.

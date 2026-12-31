@@ -1,0 +1,122 @@
+[
+{
+"line": 7,
+"key": "th",
+"out": "==========================================\nth NIND"
+},
+{
+"line": 13,
+"key": "th",
+"out": "==========================================\nth TERM"
+},
+{
+"line": 17,
+"key": "th",
+"out": "==========================================\nth GOAL"
+},
+{
+"line": 21,
+"key": "th",
+"out": "==========================================\nth SCHEME"
+},
+{
+"line": 32,
+"key": "obj",
+"out": "==========================================\nobj NUMBERS"
+},
+{
+"line": 51,
+"key": "view",
+"out": "==========================================\nview NINDV"
+},
+{
+"line": 59,
+"key": "view",
+"out": "==========================================\nview WRONGV"
+},
+{
+"line": 63,
+"key": "make",
+"out": "==========================================\nmake WRONG-PROOF"
+},
+{
+"line": 64,
+"key": "red",
+"out": "==========================================\nreduce in WRONG-PROOF : base\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 65,
+"key": "red",
+"out": "==========================================\nreduce in WRONG-PROOF : step\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 66,
+"key": "red",
+"out": "==========================================\nreduce in WRONG-PROOF : proof\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 80,
+"key": "view",
+"out": "==========================================\nview CUBEV"
+},
+{
+"line": 84,
+"key": "make",
+"out": "==========================================\nmake CUBE-PROOF"
+},
+{
+"line": 85,
+"key": "red",
+"out": "==========================================\nreduce in CUBE-PROOF : base\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 86,
+"key": "red",
+"out": "==========================================\nreduce in CUBE-PROOF : step\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 102,
+"key": "th",
+"out": "==========================================\nth BROKEN"
+},
+{
+"line": 113,
+"key": "make",
+"out": "==========================================\nmake NONSENSE"
+},
+{
+"line": 114,
+"key": "red",
+"out": "==========================================\nreduce in NONSENSE : proof\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 126,
+"key": "obj",
+"out": "==========================================\nobj WITH-INF"
+},
+{
+"line": 138,
+"key": "view",
+"out": "==========================================\nview INFV"
+},
+{
+"line": 140,
+"key": "view",
+"out": "==========================================\nview NEARV"
+},
+{
+"line": 144,
+"key": "make",
+"out": "==========================================\nmake NEAR-PROOF"
+},
+{
+"line": 145,
+"key": "red",
+"out": "==========================================\nreduce in NEAR-PROOF : proof\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 149,
+"key": "red",
+"out": "==========================================\nreduce in WITH-INF : far(inf) == far(0)\nresult Bool: false\nrewrite time: ms       parse time: ms"
+}
+]

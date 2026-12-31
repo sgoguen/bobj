@@ -1,0 +1,82 @@
+***(
+  26. Mathematical induction with a proof score
+
+  Lesson 23 got stuck at n + s 0. Reduction needs to know what n looks like.
+  Induction is the way to find out without looking at each number.
+)***
+
+*** 1. The claim:  n + 0 = n  for every n
+
+obj PEANO is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [prec 30] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq (s M) + N = s (M + N) .
+end
+
+open PEANO .
+  op n : -> Nat .
+  red n + 0 == n .                        *** false: reduction is not enough
+close
+
+*** 2. The proof score
+
+***(
+  All numbers are built from 0 by adding "s" again and again. So it is
+  enough to show two things:
+    base   the claim holds for 0
+    step   IF it holds for some number n, THEN it holds for s n
+)***
+
+open PEANO .                              *** base
+  red 0 + 0 == 0 .
+close
+
+open PEANO .                              *** step
+  op n : -> Nat .                         ***   let n be arbitrary
+  eq n + 0 = n .                          ***   suppose the claim for n
+  red s n + 0 == s n .                    ***   show it for s n
+close
+
+***(
+  A proof score is a script like this: every "red" must give true, and the
+  text around it explains why that is enough. Look at the steps of the last
+  one. The induction hypothesis is used in the second step.
+)***
+
+*** 3. Who did what?
+
+***(
+  BOBJ did the calculations. The rule "base and step imply the claim for all
+  numbers" is ours. It is a true principle for the numbers that PEANO
+  describes, because an "obj" means its initial model, with no other
+  elements than 0, s 0, s s 0, ... (lesson 10). For a theory "th" with the
+  same text the rule would be wrong: a model might have an element besides
+  those.
+
+  BOBJ knows nothing of the rule. It has seen three unrelated reductions.
+)***
+
+*** 4. Now it may be used
+
+***(
+  Once proved, the claim can be added as an equation. We say so with a
+  module of its own, so that everybody sees where it came from.
+)***
+
+obj PLUS-ZERO is
+  pr PEANO .
+  var K : Nat .
+  [plus-zero] eq K + 0 = K .              *** proved above
+end
+
+open PLUS-ZERO .
+  op n : -> Nat .
+  red n + 0 == n .
+close
+
+*** Try it: prove  m + s n = s (m + n)  by induction on m. That is the
+*** other half of what lesson 28 needs.

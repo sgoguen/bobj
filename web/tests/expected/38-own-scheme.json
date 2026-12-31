@@ -1,0 +1,67 @@
+[
+{
+"line": 10,
+"key": "th",
+"out": "==========================================\nth NIND"
+},
+{
+"line": 16,
+"key": "th",
+"out": "==========================================\nth TERM"
+},
+{
+"line": 20,
+"key": "th",
+"out": "==========================================\nth GOAL"
+},
+{
+"line": 24,
+"key": "th",
+"out": "==========================================\nth SCHEME"
+},
+{
+"line": 35,
+"key": "obj",
+"out": "==========================================\nobj HALVES"
+},
+{
+"line": 53,
+"key": "view",
+"out": "==========================================\nview HV"
+},
+{
+"line": 57,
+"key": "view",
+"out": "==========================================\nview HALFV"
+},
+{
+"line": 62,
+"key": "make",
+"out": "==========================================\nmake TRY"
+},
+{
+"line": 63,
+"key": "red",
+"out": "==========================================\nreduce in TRY : base\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 64,
+"key": "red",
+"out": "==========================================\nreduce in TRY : step\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 74,
+"key": "th",
+"out": "==========================================\nth SCHEME-2"
+},
+{
+"line": 87,
+"key": "make",
+"out": "==========================================\nmake HALF-PROOF"
+},
+{
+"line": 88,
+"key": "red",
+"out": "==========================================\nreduce in HALF-PROOF : proof\nresult Bool: true\nrewrite time: ms       parse time: ms"
+}
+]

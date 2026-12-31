@@ -1,0 +1,57 @@
+[
+{
+"line": 11,
+"key": "obj",
+"out": "==========================================\nobj COLOUR"
+},
+{
+"line": 16,
+"key": "obj",
+"out": "==========================================\nobj PIXEL"
+},
+{
+"line": 22,
+"key": "obj",
+"out": "==========================================\nobj GREYS"
+},
+{
+"line": 27,
+"key": "obj",
+"out": "==========================================\nobj ALIKE"
+},
+{
+"line": 32,
+"key": "red",
+"out": "==========================================\nreduce in GREYS : mix(black, white)\nresult Colour: mix(black, white)\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 33,
+"key": "red",
+"out": "==========================================\nreduce in ALIKE : white == black\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 43,
+"key": "make",
+"out": "==========================================\nmake PICTURE"
+},
+{
+"line": 45,
+"key": "red",
+"out": "==========================================\nreduce in PICTURE : dot(mix(black, white), white)\nresult Pixel: dot(mix(black, white), white)\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 53,
+"key": "make",
+"out": "==========================================\nmake CHESS"
+},
+{
+"line": 55,
+"key": "red",
+"out": "==========================================\nreduce in CHESS : square(black, white)\nresult Square: square(black, white)\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 59,
+"key": "obj",
+"out": "==========================================\nobj CANVAS"
+}
+]

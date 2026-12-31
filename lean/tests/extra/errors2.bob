@@ -1,0 +1,1 @@
+obj A is sort S . ops a b : -> S . op _+_ : S S -> S . eq a + b = c . end

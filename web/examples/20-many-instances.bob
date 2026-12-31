@@ -1,0 +1,95 @@
+***(
+  20. Instantiating the same module argument several times
+
+  In lesson 19 the argument MAKE was used at NAT and at QID. Here the same
+  argument is used more than once at the same type, with a different value
+  each time. Part V builds induction from exactly this trick.
+)***
+
+*** 1. The problem
+
+***(
+  We want a small table of a formula: its value at a low, a middle and a
+  high point. The formula should be a parameter. If it is a function, that
+  is easy, and lesson 16 showed how. Now suppose that a formula is not a
+  function but a whole module, which states facts about one particular x.
+  To get facts about three points, the module is needed three times.
+)***
+
+*** 2. A theory that contains a value
+
+th SCALE is
+  sort T .
+  ops low mid high : -> T .
+end
+
+th VALUE[S :: SCALE] is
+  op x : -> T .
+end
+
+***(
+  VALUE[S] says: "one element of S, called x". A view into it is a choice of
+  x. So modules can be passed single values, not only types and functions.
+)***
+
+*** 3. A formula is a module that waits for a value
+
+th FORMULA[S :: SCALE][X :: VALUE[S]] is
+  op result : -> T .
+end
+
+*** Read it as: "give me a scale S and an x on it, and I give you a result".
+
+*** 4. One argument, three instances
+
+th TABLE[S :: SCALE, F :: FORMULA[S]] is
+  pr VALUE[S] .
+  pr L is F[view to VALUE[S] is op x to low . end] .
+  pr M is F[view to VALUE[S] is op x to mid . end] .
+  pr H is F[view to VALUE[S] is op x to high . end] .
+  op _,_,_ : T T T -> T .
+  let row = (result.L, result.M, result.H) .
+end
+
+***(
+  F has got its first group of parameters, S, but not the second. So F is
+  still a function from values to modules. It is used three times, and each
+  use puts another constant in place of x.
+)***
+
+*** 5. Filling it in
+
+obj CELSIUS is
+  pr NAT .
+  ops low mid high : -> Nat .
+  eq low = 0 .
+  eq mid = 20 .
+  eq high = 100 .
+end
+
+view TEMPERATURE from SCALE to CELSIUS is sort T to Nat . end
+
+view SQUARE from FORMULA[TEMPERATURE] to FORMULA[TEMPERATURE] is
+  op result to x * x .
+end
+
+view TWICE from FORMULA[TEMPERATURE] to FORMULA[TEMPERATURE] is
+  op result to x + x .
+end
+
+make SQUARES is TABLE[TEMPERATURE, SQUARE] end
+show SQUARES .
+red row .
+
+make DOUBLES is TABLE[TEMPERATURE, TWICE] end
+red row .
+
+***(
+  "op result to x * x" maps a name to an expression that mentions x, the
+  value that the module waits for. This is how a view can carry a formula.
+
+  Put the cursor on "make DOUBLES" and open the panel: it shows the three
+  instances side by side, each with its own x.
+)***
+
+*** Try it: a view with "op result to x", and one with a formula of yours.

@@ -1,0 +1,62 @@
+[
+{
+"line": 10,
+"key": "th",
+"out": "==========================================\nth QUEUE"
+},
+{
+"line": 25,
+"key": "obj",
+"out": "==========================================\nobj LIST"
+},
+{
+"line": 32,
+"key": "obj",
+"out": "==========================================\nobj SIMPLE"
+},
+{
+"line": 53,
+"key": "obj",
+"out": "==========================================\nobj DOUBLE"
+},
+{
+"line": 75,
+"key": "view",
+"out": "==========================================\nview SIMPLE-QUEUE"
+},
+{
+"line": 84,
+"key": "view",
+"out": "==========================================\nview DOUBLE-QUEUE"
+},
+{
+"line": 93,
+"key": "obj",
+"out": "==========================================\nobj CLIENT"
+},
+{
+"line": 101,
+"key": "red",
+"out": "==========================================\nreduce in CLIENT[SIMPLE-QUEUE] : third(10, 20, 30)\nresult NzNat: 30\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 102,
+"key": "red",
+"out": "==========================================\nreduce in CLIENT[DOUBLE-QUEUE] : third(10, 20, 30)\nresult NzNat: 30\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 108,
+"key": "red",
+"out": "==========================================\nreduce in CLIENT[SIMPLE-QUEUE] : law4(10, 20)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 109,
+"key": "red",
+"out": "==========================================\nreduce in CLIENT[DOUBLE-QUEUE] : law4(10, 20)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 113,
+"key": "red",
+"out": "==========================================\nreduce in DOUBLE : drop(add(3, add(2, add(1, none)))) == add(3, add(2,\n    none))\nresult Bool: false\nrewrite time: ms       parse time: ms"
+}
+]

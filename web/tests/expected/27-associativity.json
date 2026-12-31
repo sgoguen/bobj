@@ -1,0 +1,107 @@
+[
+{
+"line": 7,
+"key": "obj",
+"out": "==========================================\nobj PEANO"
+},
+{
+"line": 25,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 26,
+"key": "ops",
+"out": "==========================================\nops m n : -> Nat"
+},
+{
+"line": 27,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : 0 + (m + n) == (0 + m) + n\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 28,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 30,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 31,
+"key": "ops",
+"out": "==========================================\nops k m n : -> Nat"
+},
+{
+"line": 32,
+"key": "eq",
+"out": "==========================================\neq k + (m + n) = (k + m) + n"
+},
+{
+"line": 33,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s k) + (m + n) == ((s k) + m) + n\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 34,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 43,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 44,
+"key": "ops",
+"out": "==========================================\nops k m : -> Nat"
+},
+{
+"line": 45,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : k + (m + 0) == (k + m) + 0\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 46,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 64,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 65,
+"key": "op",
+"out": "==========================================\nop k : -> Nat"
+},
+{
+"line": 66,
+"key": "ops",
+"out": "==========================================\nops m n : -> Nat"
+},
+{
+"line": 67,
+"key": "vars",
+"out": "==========================================\nvars P Q : Nat"
+},
+{
+"line": 68,
+"key": "eq",
+"out": "==========================================\neq k + (P + Q) = (k + P) + Q"
+},
+{
+"line": 69,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s k) + (m + n) == ((s k) + m) + n\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 70,
+"key": "close",
+"out": "==========================================\nclose"
+}
+]

@@ -1,0 +1,93 @@
+***(
+  18. Parameterized views
+
+  Lists of numbers are a monoid, with joining and the empty list. So are
+  lists of words, and lists of anything. One view for each would be silly.
+  A view can have parameters of its own.
+)***
+
+*** 1. A view for all lists at once
+
+th MONOID is
+  sort M .
+  op e : -> M .
+  op _*_ : M M -> M .
+end
+
+obj LIST[X :: TRIV] is
+  sort List .
+  subsort Elt < List .
+  op nil : -> List .
+  op _,_ : List List -> List [assoc id: nil] .
+end
+
+view JOIN[X :: TRIV] from MONOID to LIST[X] is
+  sort M to List .
+  op e to nil .
+  op _*_ to _,_ .
+end
+
+***(
+  Read it as: for every X, LIST[X] is a monoid. In Haskell the line would be
+  "instance Monoid [a]". There the instance is found by the compiler. Here
+  it has a name, and you say when to use it.
+)***
+
+*** 2. Using it
+
+obj THREE[M :: MONOID] is
+  op cube : M -> M .
+  var X : M .
+  eq cube(X) = X * (X * X) .
+end
+
+red in THREE[JOIN[NAT]] : cube((1, 2)) .
+red in THREE[JOIN[QID]] : cube('ho) .
+
+*** The brackets on the right side are needed there too: JOIN alone is a
+*** recipe for views, and JOIN[NAT] is a view.
+
+*** 3. Views that build on parameters
+
+***(
+  Pairs of two monoids are a monoid: combine left with left and right with
+  right. Here the parameters of the view are monoids themselves.
+)***
+
+obj PAIR[A B :: MONOID] is
+  sort Pair .
+  op <_;_> : M.A M.B -> Pair .
+  op unit : -> Pair .
+  op _with_ : Pair Pair -> Pair .
+  vars A1 A2 : M.A . vars B1 B2 : M.B .
+  eq unit = < e ; e > .
+  eq < A1 ; B1 > with < A2 ; B2 > = < A1 * A2 ; B1 * B2 > .
+end
+
+view BOTH[A B :: MONOID] from MONOID to PAIR[A, B] is
+  sort M to Pair .
+  op e to unit .
+  op _*_ to _with_ .
+end
+
+obj SUMS is
+  pr NAT .
+  op zero : -> Nat .
+  eq zero = 0 .
+end
+
+view PLUS from MONOID to SUMS is
+  sort M to Nat .
+  op e to zero .
+  op _*_ to _+_ .
+end
+
+red in THREE[BOTH[PLUS, JOIN[QID]]] : cube(< 5 ; 'ho >) .
+
+***(
+  Three times 5 on the left, three times 'ho on the right. The view was
+  computed from two other views. BOBJ looks up the parts you name. It does
+  not check that they obey the laws of MONOID.
+)***
+
+*** Try it: triple a pair of a pair, with BOTH inside of BOTH.

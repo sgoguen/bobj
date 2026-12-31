@@ -1,0 +1,172 @@
+[
+{
+"line": 9,
+"key": "obj",
+"out": "==========================================\nobj PEANO"
+},
+{
+"line": 27,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 28,
+"key": "op",
+"out": "==========================================\nop n : -> Nat"
+},
+{
+"line": 29,
+"key": "eq",
+"out": "==========================================\neq N + 0 = N"
+},
+{
+"line": 30,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : n + 0 == n\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 31,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 33,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 34,
+"key": "ops",
+"out": "==========================================\nops m n : -> Nat"
+},
+{
+"line": 35,
+"key": "eq",
+"out": "==========================================\neq N + 0 = N"
+},
+{
+"line": 36,
+"key": "var",
+"out": "==========================================\nvar K : Nat"
+},
+{
+"line": 37,
+"key": "eq",
+"out": "==========================================\neq n + K = n"
+},
+{
+"line": 38,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : n + (s m) == n\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 39,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 51,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 52,
+"key": "ops",
+"out": "==========================================\nops m n : -> Nat"
+},
+{
+"line": 53,
+"key": "eq",
+"out": "==========================================\neq N + 0 = N"
+},
+{
+"line": 54,
+"key": "eq",
+"out": "==========================================\neq n + m = n"
+},
+{
+"line": 55,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : n + (s m) == n\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 56,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 62,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 63,
+"key": "op",
+"out": "==========================================\nop n : -> Nat"
+},
+{
+"line": 64,
+"key": "eq",
+"out": "==========================================\neq s n = n"
+},
+{
+"line": 65,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : s (s n) == s n\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 66,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 70,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : 0 == s 0\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 79,
+"key": "open",
+"out": "==========================================\nWarning: module PEANO is closed\nreopen PEANO"
+},
+{
+"line": 80,
+"key": "eq",
+"out": "==========================================\neq s N = 0"
+},
+{
+"line": 81,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s (s (s 0))) + (s 0) == s (s 0)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 82,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 88,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 89,
+"key": "op",
+"out": "==========================================\nop n : -> Nat"
+},
+{
+"line": 90,
+"key": "eq",
+"out": "==========================================\neq n = 0"
+},
+{
+"line": 91,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : n + n == n\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 92,
+"key": "close",
+"out": "==========================================\nclose"
+}
+]

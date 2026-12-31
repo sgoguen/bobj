@@ -1,0 +1,98 @@
+***(
+  7. Conditional equations
+
+  An equation may hold only under a condition. "cq" is written like "eq"
+  with "if" and an expression of sort Bool at the end. The condition is
+  reduced first, and the equation is used when the result is true.
+)***
+
+*** 1. The larger of two
+
+obj MAX is
+  pr NAT .
+  op max : Nat Nat -> Nat .
+  vars M N : Nat .
+  cq max(M, N) = M if N <= M .
+  cq max(M, N) = N if M < N .
+end
+
+red max(3, 8) .
+
+*** The steps show what was asked and what the answer was, also for the
+*** condition.
+
+*** 2. Sorting by insertion
+
+***(
+  Two conditional equations say where a number belongs in a sorted list:
+  in front of the first element that is not smaller.
+)***
+
+obj SORTING is
+  pr NAT .
+  sorts List .
+  subsort Nat < List .
+  op nil : -> List .
+  op __ : List List -> List [assoc id: nil] .
+  op insert : Nat List -> List .
+  op sorted : List -> List .
+  vars M N : Nat . var L : List .
+
+  eq insert(N, nil) = N .
+  cq insert(N, M L) = N M L if N <= M .
+  cq insert(N, M L) = M insert(N, L) if M < N .
+
+  eq sorted(nil) = nil .
+  eq sorted(N L) = insert(N, sorted(L)) .
+end
+
+red insert(4, 1 3 5 7) .
+red sorted(3 1 4 1 5 9 2 6) .
+
+*** 3. "In all other cases"
+
+***(
+  "=/=" is the opposite of "==". Together they split the cases. Remember
+  from lesson 2 that == compares reduced expressions. For numerals that is
+  exactly equality, because different numerals are different numbers.
+)***
+
+obj MEMBER is
+  pr SORTING .
+  op _in_ : Nat List -> Bool .
+  vars M N : Nat . var L : List .
+  eq N in nil = false .
+  eq N in (N L) = true .
+  cq N in (M L) = N in L if N =/= M .
+end
+
+red 4 in (3 1 4) .
+red 7 in (3 1 4) .
+
+*** 4. Euclid's algorithm
+
+*** INT has the negative numbers too, and the operation "-".
+
+obj GCD is
+  pr INT .
+  op gcd : Int Int -> Int .
+  vars M N : Int .
+  eq gcd(M, M) = M .
+  cq gcd(M, N) = gcd(M, N - M) if M < N .
+  cq gcd(M, N) = gcd(M - N, N) if N < M .
+end
+
+red gcd(12, 18) .
+red gcd(35, 12) .
+
+***(
+  There is also "if ... then ... else ... fi", an ordinary operation with
+  two equations. It is not a good way to end a recursion: equations inside
+  the two branches may be used before the test is decided. A condition is
+  always decided first.
+)***
+
+red if 2 < 3 then 10 else 20 fi .
+
+*** Try it: sort in the other direction. Then make "sorted" drop numbers
+*** that occur twice.

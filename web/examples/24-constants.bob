@@ -1,0 +1,63 @@
+***(
+  24. Introducing arbitrary constants
+
+  How can one calculation say something about infinitely many numbers? By
+  calculating with a number that we know nothing about.
+)***
+
+*** 1. A theorem about all groups
+
+th GROUP is
+  sort G .
+  op e : -> G .
+  op _*_ : G G -> G [assoc] .
+  op _' : G -> G [prec 5] .
+  var X : G .
+  eq e * X = X .
+  eq X ' * X = e .
+end
+
+open GROUP .
+  ops a b : -> G .
+  red a ' * (a * b) == b .
+close
+
+***(
+  The constants a and b are new, and no equation mentions them. Whatever
+  happened to them would have happened to any two elements, so the result
+  holds for all of them. A mathematician writes "let a and b be arbitrary".
+  Logicians call this the theorem of constants.
+)***
+
+*** 2. The mistake: a constant that is not arbitrary
+
+open GROUP .
+  op a : -> G .
+  eq a = e .
+  red a * a == a .
+close
+
+***(
+  "true" once more, but for a different reason. With "eq a = e" the constant
+  a is no longer an arbitrary element. The result is about e, and it would
+  be wrong to read it as "x * x = x for all x".
+
+  BOBJ can not tell the two cases apart. It only calculates. Whether a
+  constant was arbitrary is for you to check, by reading what was assumed.
+)***
+
+*** 3. Constants and variables
+
+***(
+  A variable in an equation is a gap that a rule may fill with anything. A
+  constant stays what it is. That is why the thing to be proved is stated
+  with constants, and the things that are known are stated with variables.
+)***
+
+open GROUP .
+  op a : -> G .
+  eq a * X = e .                          *** known: for all X
+  red a * a == e .
+close
+
+*** Try it: show that  b ' * (a ' * (a * b))  is e.

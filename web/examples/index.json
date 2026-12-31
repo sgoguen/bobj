@@ -1,0 +1,82 @@
+[
+ {
+  "group": "I. Thinking in equations",
+  "about": "A program can be a list of equations. What does that change?",
+  "files": [
+   "01-sorts",
+   "02-equations",
+   "03-peano",
+   "04-mixfix",
+   "05-order-sorted",
+   "06-axioms",
+   "07-conditions",
+   "08-termination"
+  ]
+ },
+ {
+  "group": "II. Programming with specifications",
+  "about": "Say what a module must do, apart from how it does it.",
+  "files": [
+   "09-theories",
+   "10-semantics",
+   "11-imports",
+   "12-parameters",
+   "13-views",
+   "14-implementations",
+   "15-laws"
+  ]
+ },
+ {
+  "group": "III. Higher-order modules",
+  "about": "Modules that take modules, and views that take views.",
+  "files": [
+   "16-dependent",
+   "17-partial",
+   "18-param-views",
+   "19-module-args",
+   "20-many-instances",
+   "21-ho-views",
+   "22-shop"
+  ]
+ },
+ {
+  "group": "IV. Proving with equations",
+  "about": "From calculating to proving, and how proofs go wrong.",
+  "files": [
+   "23-proof-by-reduction",
+   "24-constants",
+   "25-open-close",
+   "26-induction",
+   "27-associativity",
+   "28-commutativity",
+   "29-sum",
+   "30-false-proofs"
+  ]
+ },
+ {
+  "group": "V. Programming the induction principle",
+  "about": "Mathematical induction, written once, as a module.",
+  "files": [
+   "31-repetition",
+   "32-nind-term",
+   "33-goal",
+   "34-scheme",
+   "35-sum-proof",
+   "35a-paper",
+   "36-reuse",
+   "37-failures",
+   "38-own-scheme"
+  ]
+ },
+ {
+  "group": "VI. Behavior and coinduction",
+  "about": "States, streams, and equality for an observer.",
+  "files": [
+   "39-hidden",
+   "40-streams",
+   "41-cred",
+   "42-sets",
+   "43-duality"
+  ]
+ }
+]

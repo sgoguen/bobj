@@ -1,0 +1,67 @@
+[
+{
+"line": 21,
+"key": "th",
+"out": "==========================================\nth SCALE"
+},
+{
+"line": 26,
+"key": "th",
+"out": "==========================================\nth VALUE"
+},
+{
+"line": 37,
+"key": "th",
+"out": "==========================================\nth FORMULA"
+},
+{
+"line": 45,
+"key": "th",
+"out": "==========================================\nth TABLE"
+},
+{
+"line": 62,
+"key": "obj",
+"out": "==========================================\nobj CELSIUS"
+},
+{
+"line": 70,
+"key": "view",
+"out": "==========================================\nview TEMPERATURE"
+},
+{
+"line": 72,
+"key": "view",
+"out": "==========================================\nview SQUARE"
+},
+{
+"line": 76,
+"key": "view",
+"out": "==========================================\nview TWICE"
+},
+{
+"line": 80,
+"key": "make",
+"out": "==========================================\nmake SQUARES"
+},
+{
+"line": 81,
+"key": "show",
+"out": "==========================================\n\nth SQUARES is\n   ops low mid high x row result result result : -> Nat .\n   op _ , _ , _ : Nat Nat Nat -> Nat [prec 41] .\n   eq row = (low * low) , (mid * mid) , (high * high) .\n   eq low = 0 .\n   eq mid = 20 .\n   eq high = 100 .\nend"
+},
+{
+"line": 82,
+"key": "red",
+"out": "==========================================\nreduce in SQUARES : row\nresult Nat: 0 , 400 , 10000\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 84,
+"key": "make",
+"out": "==========================================\nmake DOUBLES"
+},
+{
+"line": 85,
+"key": "red",
+"out": "==========================================\nreduce in DOUBLES : row\nresult Nat: 0 , 40 , 200\nrewrite time: ms       parse time: ms"
+}
+]
