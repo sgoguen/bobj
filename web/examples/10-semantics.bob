@@ -1,0 +1,89 @@
+***(
+  10. Initial versus loose semantics
+
+  Take the same text twice, once as "obj" and once as "th". BOBJ reduces in
+  the same way in both. But they say different things, and that decides
+  what you may conclude from them.
+)***
+
+*** 1. One text, two meanings
+
+obj COIN is
+  sort Side .
+  ops heads tails : -> Side .
+  op flip : Side -> Side .
+  eq flip(heads) = tails .
+  eq flip(tails) = heads .
+end
+
+th FLIPPABLE is
+  sort Side .
+  ops heads tails : -> Side .
+  op flip : Side -> Side .
+  eq flip(heads) = tails .
+  eq flip(tails) = heads .
+end
+
+red in COIN : flip(flip(heads)) .
+red in FLIPPABLE : flip(flip(heads)) .
+
+***(
+  "obj" has initial semantics. It means the one world in which there is
+    no junk:       everything can be written with the operations given;
+    no confusion:  two things are equal only if the equations say so.
+  So a coin has exactly two sides, and they are different.
+
+  "th" has loose semantics: every world where the equations hold. A coin is
+  one. A lamp that can also be broken is another, with a third element that
+  has no name here. A world where heads and tails are the same is a third.
+)***
+
+*** 2. What this changes: proof by cases
+
+***(
+  Is flip(flip(X)) equal to X for all X? In COIN there are only two cases,
+  and both can be checked by reducing:
+)***
+
+red in COIN : flip(flip(heads)) == heads .
+red in COIN : flip(flip(tails)) == tails .
+
+***(
+  That is a proof for COIN, because there is no junk. The same two lines
+  prove nothing about FLIPPABLE: in some other world, flip could send a
+  broken lamp to heads. The machine prints the same "true" for both. Whether
+  two cases are enough is a decision that you make, not the machine.
+)***
+
+red in FLIPPABLE : flip(flip(heads)) == heads .
+red in FLIPPABLE : flip(flip(tails)) == tails .
+
+*** 3. Why induction works for numbers
+
+***(
+  "No junk" for PEANO in lesson 3 says that every number is 0 or s of
+  another number, and has been reached from 0 in that way. Without it there
+  could be numbers that no counting ever reaches, and mathematical induction
+  would be wrong. Induction is a fact about initial semantics. We come back
+  to this in lesson 26.
+)***
+
+*** 4. Where BOBJ itself cares
+
+***(
+  A parameter can demand either kind. "dth", for data theory, is a role that
+  only particular things can play. FLIPPABLE is not particular enough, and
+  BOBJ refuses it. The error is meant to be here.
+)***
+
+dth DATA is
+  sort D .
+end
+
+obj BOX[X :: DATA] is
+  sort Box .
+  op [_] : D -> Box .
+end
+
+red in BOX[COIN] : [ flip(heads) ] .
+make WRONG is BOX[FLIPPABLE] end

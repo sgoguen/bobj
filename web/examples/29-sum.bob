@@ -1,0 +1,74 @@
+***(
+  29. The sum of the first n numbers
+
+  0 + 1 + 2 + ... + n = n * (n + 1) / 2, as the young Gauss is said to have
+  noticed. This is the theorem that part V will prove again in a new way, so
+  look closely at the shape of the score.
+)***
+
+*** 1. Numbers, with what we know about them
+
+***(
+  + and * are declared associative and commutative. For + we have proved it
+  in lessons 27 and 28; for * it is proved in the same way, and we take it
+  for granted here.
+)***
+
+obj NUMBERS is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [assoc comm prec 40] .
+  op _*_ : Nat Nat -> Nat [assoc comm prec 20] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq s M + N = s (M + N) .
+  eq 0 * N = 0 .
+  eq s M * N = M * N + N .
+  op sum : Nat -> Nat .
+  eq sum(0) = 0 .
+  eq sum(s N) = s N + sum(N) .
+end
+
+red sum(s s s s 0) .
+
+*** 2. The claim, without a division
+
+*** There is no division here, so we double the other side instead:
+***     sum(n) + sum(n) = n * s n
+
+red sum(s s s s 0) + sum(s s s s 0) == s s s s 0 * s s s s s 0 .
+
+*** One example is a test. The proof:
+
+open NUMBERS .                            *** base
+  red sum(0) + sum(0) == 0 * s 0 .
+close
+
+open NUMBERS .                            *** step
+  op n : -> Nat .
+  eq sum(n) + sum(n) = n * s n .
+  red sum(s n) + sum(s n) == s n * s s n .
+close
+
+***(
+  Open the steps of the last one: the hypothesis comes in after the two
+  sums have been brought together by "assoc comm".
+)***
+
+*** 3. The same formula, three times
+
+***(
+  Look at what we typed. The claim was written three times:
+
+    with 0      sum(0) + sum(0)      0 * s 0
+    with n      sum(n) + sum(n)      n * s n
+    with s n    sum(s n) + sum(s n)  s n * s s n
+
+  All other parts of the score would be the same for any other claim. We
+  copied by hand, and one slip in the copying could make the score prove
+  something else, or nothing. The next lesson makes such slips on purpose,
+  and part V removes the copying.
+)***
+
+*** Try it: prove that the sum of the first n odd numbers is n * n.

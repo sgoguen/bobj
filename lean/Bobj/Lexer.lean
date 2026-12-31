@@ -17,6 +17,9 @@ structure Token where
   col : Nat
   endLine : Nat
   endCol : Nat
+  /-- positions of the first character and after the last one -/
+  start : Nat := 0
+  stop : Nat := 0
   deriving Inhabited
 
 /-- A source of commands, with the tokens that were read ahead. -/
@@ -169,7 +172,7 @@ partial def Src.lex (r : Src) : M Token := do
     else
       let l ← r.line.get
       let c ← r.col.get
-      return { kind := .eof, image := "", line := l, col := c, endLine := l, endCol := c }
+      return { kind := .eof, image := "", line := l, col := c, endLine := l, endCol := c, start := i, stop := i }
   | some c =>
     if isSp c || c == '\x0c' then
       io (advance r 1)
@@ -209,12 +212,12 @@ partial def Src.lex (r : Src) : M Token := do
     let col ← r.col.get
     io (advance r (stop - i - 1))
     let image := String.mk (b.extract i stop).toList
-    let t := { kind, image, line, col, endLine := ← r.line.get, endCol := ← r.col.get : Token }
+    let t := { kind, image, line, col, endLine := ← r.line.get, endCol := ← r.col.get, start := i, stop : Token }
     if image == "***>" then
       -- the comment to print goes up to the end of the line
       let j := skip b stop (· != '\n')
       io (advance r (min (j + 1) b.size - stop))
-      return { t with kind := .comment, image := String.mk (b.extract stop j).toList }
+      return { t with kind := .comment, image := String.mk (b.extract stop j).toList, stop := j }
     return t
 
 end Bobj

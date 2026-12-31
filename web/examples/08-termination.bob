@@ -1,0 +1,79 @@
+***(
+  8. Reduction strategies and termination
+
+  BOBJ trusts you on two points: that reducing ends, and that the result
+  does not depend on which equation is used first. This lesson shows what
+  happens when one of them fails, and how to control the order.
+)***
+
+*** 1. Equations that never end
+
+obj LOOP is
+  sort S .
+  op a : -> S .
+  ops f g : S -> S .
+  var X : S .
+  eq f(X) = g(f(X)) .
+end
+
+red f(a) .
+
+***(
+  The equation is a fine statement about f and g. As a rule it is bad: its
+  right side contains its left side. Nobody can write a program that finds
+  all such mistakes, so there is no warning beforehand. BOBJ gives up at
+  some depth. This page stops earlier than the original does.
+)***
+
+*** 2. Results that depend on the order
+
+obj FORK is
+  sort S .
+  ops a b c : -> S .
+  eq a = b .
+  eq a = c .
+end
+
+red a .
+red b == c .
+
+***(
+  The equations say a = b and a = c, so b = c follows. But b and c are both
+  as simple as they can be, and BOBJ answers false. The set of rules is not
+  confluent: two ways part and never meet again. Lesson 2 said that "false"
+  only means "not shown". This is what such a gap looks like. Adding the
+  equation  eq b = c  closes it.
+)***
+
+*** 3. Which argument first?
+
+***(
+  Usually the equations for the whole expression are tried first, then the
+  arguments. "strat (1 0)" asks for: argument 1 first, then the whole, and
+  argument 2 only when it is needed for that. So one can work with a list
+  that has no end.
+)***
+
+obj LAZY is
+  pr NAT .
+  sort List .
+  op _&_ : Nat List -> List [strat (1 0)] .
+  op from_ : Nat -> List [prec 15] .
+  op head_ : List -> Nat [prec 15] .
+  op tail_ : List -> List [prec 15] .
+  var N : Nat . var L : List .
+  eq from N = N & from (N + 1) .          *** all numbers from N onward
+  eq head (N & L) = N .
+  eq tail (N & L) = L .
+end
+
+red from (2 + 3) .
+red head tail tail from 5 .
+
+***(
+  In the first answer the rest of the list is there, but it was not worked
+  out. The name for this in functional programming is lazy evaluation. Here
+  it is a property of one operation, and not of the language.
+)***
+
+*** Try it: remove the strategy, and see what "from" does then.

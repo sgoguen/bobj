@@ -1,0 +1,57 @@
+[
+{
+"line": 11,
+"key": "obj",
+"out": "==========================================\nobj LIGHT"
+},
+{
+"line": 21,
+"key": "red",
+"out": "==========================================\nreduce in LIGHT : next(stop)\nresult Colour: go\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 22,
+"key": "red",
+"out": "==========================================\nreduce in LIGHT : next(next(next(stop)))\nresult Colour: stop\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 32,
+"key": "obj",
+"out": "==========================================\nobj SWITCH"
+},
+{
+"line": 44,
+"key": "red",
+"out": "==========================================\nreduce in SWITCH : twice(off)\nresult Lamp: off\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 53,
+"key": "red",
+"out": "==========================================\nreduce in SWITCH : twice(on) == on\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 54,
+"key": "red",
+"out": "==========================================\nreduce in SWITCH : flip(on) == on\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 60,
+"key": "open",
+"out": "==========================================\nopen SWITCH"
+},
+{
+"line": 61,
+"key": "op",
+"out": "==========================================\nop lamp : -> Lamp"
+},
+{
+"line": 62,
+"key": "red",
+"out": "==========================================\nreduce in SWITCH : twice(lamp) == lamp\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 63,
+"key": "close",
+"out": "==========================================\nclose"
+}
+]

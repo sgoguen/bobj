@@ -1,0 +1,85 @@
+***(
+  16. Dependent module parameters
+
+  The function "map" applies some function f to every element of a list. As
+  a module it has three parameters: the elements that go in, the elements
+  that come out, and f. But what f has to be depends on the first two.
+)***
+
+*** 1. A theory with parameters
+
+th FUN[X Y :: TRIV] is
+  op f_ : Elt.X -> Elt.Y [prec 15] .
+end
+
+***(
+  FUN is a role that depends on other roles: "a function from X to Y", for
+  any X and Y. Both have a sort called Elt, and "Elt.X" says which is meant.
+)***
+
+*** 2. A parameter whose type mentions other parameters
+
+obj LIST[X :: TRIV] is
+  sort List .
+  subsort Elt < List .
+  op nil : -> List .
+  op _,_ : List List -> List [assoc id: nil] .
+end
+
+obj MAP[X Y :: TRIV, F :: FUN[X, Y]] is
+  pr (LIST * (sort List to In))[X] .
+  pr (LIST * (sort List to Out))[Y] .
+  op map_ : In -> Out [prec 15] .
+  var E : Elt.X . var L : In .
+  eq map nil = nil .
+  eq map (E, L) = (f E), (map L) .
+end
+
+***(
+  F is a FUN[X, Y], for the X and Y that came just before it. In a type
+  theory this is called a dependent telescope: later parameters may mention
+  earlier ones. LIST is used twice with new names for its sort, since there
+  are lists of X and lists of Y.
+)***
+
+*** 3. Using it
+
+obj LENGTHS is
+  pr NAT .
+  pr QID .
+  op len_ : Id -> Nat [prec 15] .
+  eq len 'to = 2 .
+  eq len 'be = 2 .
+  eq len 'not = 3 .
+end
+
+obj DOUBLES is
+  pr NAT .
+  op double_ : Nat -> Nat [prec 15] .
+  var N : Nat .
+  eq double N = N + N .
+end
+
+make DOUBLE-ALL is
+  MAP[NAT, NAT, view to DOUBLES is op f_ to double_ . end]
+end
+
+red map (1, 2, 3) .
+
+make LENGTH-ALL is
+  MAP[QID, NAT, view to LENGTHS is op f_ to len_ . end]
+end
+
+red map ('not, 'to, 'be) .
+
+***(
+  In OCaml this would be a functor with three arguments, where the signature
+  of the third says "with type t = X.t". In a language with generics, f
+  would be a value that is passed at run time. Here it is part of the
+  module, and put in place before anything runs.
+)***
+
+*** Put the cursor on one of the "make" lines. The panel lists the three
+*** parameters, what was filled in, and the equations that came out.
+
+*** Try it: a module FILTER, whose second parameter is a test on X.

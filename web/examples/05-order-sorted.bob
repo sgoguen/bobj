@@ -1,0 +1,67 @@
+***(
+  5. Order-sorted algebra and subsorts
+
+  Some operations make sense only for some values: the first element of a
+  list that is not empty, division by a number that is not zero. Usual
+  answers are exceptions, null, or a wrapper such as Option. Order-sorted
+  algebra has another one: say more exactly which values are meant.
+)***
+
+*** 1. A subsort for the lists that have a head
+
+obj LIST is
+  pr NAT .
+  sorts List NeList .
+  subsorts Nat < NeList < List .          *** a number is a list of length 1
+  op nil : -> List .
+  op __ : List List -> List [assoc id: nil] .
+  op __ : NeList List -> NeList [assoc id: nil] .
+  op head_ : NeList -> Nat [prec 15] .
+  op tail_ : NeList -> List [prec 15] .
+  op length_ : List -> Nat [prec 15] .
+  var N : Nat . var L : List .
+
+  eq head (N L) = N .
+  eq tail (N L) = L .
+  eq length nil = 0 .
+  eq length (N L) = 1 + length L .
+end
+
+red head (3 1 4) .
+red length (3 1 4 1 5) .
+
+***(
+  Writing two lists next to each other joins them: the operation __ has no
+  name at all. The same name may have several declarations. The second one
+  says that a list with a nonempty part in front is not empty.
+)***
+
+*** 2. The sort of a result is worked out
+
+red 3 1 4 .
+red tail (3 1 4) .
+
+*** 3. Retracts: a benefit of the doubt
+
+***(
+  "tail" gives a List, and "head" wants a NeList. By the sorts alone this
+  should be an error. But tail (3 1 4) will turn out to be a nonempty list.
+  BOBJ lets the expression in and puts a retract around the doubtful part.
+  If the value fits, the retract goes away.
+)***
+
+red head tail (3 1 4) .
+
+*** If it does not fit, the retract stays. It shows exactly which value was
+*** in the wrong place, and it is an ordinary expression, not a crash.
+
+red head tail 3 .
+
+***(
+  Compare this with inheritance. A subsort is only about which terms belong
+  where: every term of sort Nat also has sort List. No code is inherited,
+  and nothing is overridden. An operation that is declared at several sorts
+  has to mean the same thing on all of them.
+)***
+
+*** Try it: define "last", which also makes sense for NeList only.

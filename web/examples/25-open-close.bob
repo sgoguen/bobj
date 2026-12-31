@@ -1,0 +1,74 @@
+***(
+  25. Local assumptions with open and close
+
+  A proof often says "suppose that". The assumption should help as long as
+  it is needed, and must be gone afterwards.
+)***
+
+*** 1. Assume, use, forget
+
+obj PEANO is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [prec 30] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq (s M) + N = s (M + N) .
+end
+
+open PEANO .
+  ops a b : -> Nat .
+  eq a + b = b + a .                      *** suppose this
+  red s a + b == s (b + a) .              *** then this follows
+close
+
+***(
+  "open" makes a copy of the module that one can write into, and "close"
+  throws the copy away. What was shown is an implication: IF a + b = b + a
+  THEN s a + b = s (b + a). It is not a fact about PEANO on its own.
+)***
+
+*** 2. PEANO has not changed
+
+red in PEANO : s 0 + 0 .
+
+*** The constants a and b are unknown now, so this is an error:
+
+red in PEANO : a + b .
+
+*** 3. Proof by cases
+
+***(
+  To show something for every number it is enough to show it for 0, and for
+  s m with an arbitrary m, since every number has one of these two shapes.
+  Each case gets its own "open", so that nothing leaks from one to the
+  other.
+)***
+
+obj ZERO-TEST is
+  pr PEANO .
+  ops zero? pos? : Nat -> Bool .
+  var N : Nat .
+  eq zero?(0) = true .
+  eq zero?(s N) = false .
+  eq pos?(0) = false .
+  eq pos?(s N) = true .
+end
+
+open ZERO-TEST .                          *** case 1: the number is 0
+  red zero?(0) or pos?(0) .
+close
+
+open ZERO-TEST .                          *** case 2: the number is s m
+  op m : -> Nat .
+  red zero?(s m) or pos?(s m) .
+close
+
+***(
+  Two answers "true". That these two cases are all of them is an argument in
+  the comment, not something that BOBJ has checked. Keep this in mind for
+  the next lesson.
+)***
+
+*** Try it: with one "open" and no cases, reduce  zero?(m) or pos?(m) .

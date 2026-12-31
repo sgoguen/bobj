@@ -1,0 +1,63 @@
+***(
+  23. Proving simple properties through reduction
+
+  Reducing a term only ever replaces equals by equals. So if two terms
+  reduce to the same thing, the equations say that they are equal. That is
+  a proof, and a small one is already all around us.
+)***
+
+*** 1. "==" is a question about normal forms
+
+obj PEANO is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [prec 30] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq (s M) + N = s (M + N) .
+end
+
+red s s 0 + s 0 == s 0 + s s 0 .
+
+***(
+  BOBJ reduces both sides and compares. "true" means: the equations of PEANO
+  imply that 2 + 1 = 1 + 2. Open the steps to see each equation that was
+  used. That list of steps is the proof.
+)***
+
+*** 2. "false" says less than you think
+
+***(
+  "true" is an answer about equality. "false" is only an answer about
+  normal forms: the two terms ended up different. Here n is an unknown
+  number.
+)***
+
+open PEANO .
+  op n : -> Nat .
+  red s 0 + n == s n .
+  red n + s 0 == s n .
+close
+
+***(
+  The first one is true for every n, since nothing was assumed about n. The
+  second one is just as true for numbers, and yet the answer is false. BOBJ
+  got stuck at n + s 0, because no equation fits.
+
+  So:   true    the two sides are equal
+        false   reduction alone did not show it
+)***
+
+*** 3. When may "false" be taken at its word?
+
+***(
+  When the terms contain no unknowns, the rules always end, and they never
+  give two different results for one term. Then every number has exactly one
+  normal form, and different normal forms are different numbers. PEANO is
+  like that. BOBJ does not check it for you.
+)***
+
+red s 0 + s 0 == s 0 .
+
+*** Try it: is  0 + (n + 0) == n + 0  true by reduction? Is 0 + n == n + 0 ?

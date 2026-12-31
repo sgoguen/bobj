@@ -1,0 +1,116 @@
+***(
+  43. Induction and coinduction
+
+  The two big ideas of this course, side by side.
+)***
+
+*** 1. Two kinds of definitions
+
+obj PEANO is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [prec 30] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq (s M) + N = s (M + N) .
+end
+
+bth STREAMS is
+  pr PEANO .
+  sort Stream .
+  op head_ : Stream -> Nat [prec 15] .
+  op tail_ : Stream -> Stream [prec 15] .
+  op _&_ : Nat Stream -> Stream .
+  op add : Stream Stream -> Stream .
+  op same_ : Nat -> Stream [prec 15] .
+  vars S T : Stream . var N : Nat .
+  eq head (N & S) = N .
+  eq tail (N & S) = S .
+  eq head add(S, T) = (head S) + (head T) .
+  eq tail add(S, T) = add(tail S, tail T) .
+  eq head same N = N .
+  eq tail same N = same N .
+end
+
+***(
+              data (obj)                    behavior (bth)
+  given by    how it is BUILT:  0, s        how it is OBSERVED:  head, tail
+  a function  says what it does to each     says what each observer
+              constructor:                  sees of it:
+              (s M) + N = ...               head add(S, T) = ...
+  the size    each value is finite          a state may go on forever
+  equal if    built the same way            observed the same way
+  proof by    induction                     coinduction
+)***
+
+*** 2. The same step in two directions
+
+*** Induction: a claim about numbers, x + 0 = x.
+
+open PEANO .
+  red 0 + 0 == 0 .
+close
+open PEANO .
+  op x : -> Nat .
+  eq x + 0 = x .                          *** hypothesis: one step SMALLER
+  red s x + 0 == s x .
+close
+
+*** Coinduction: a claim about streams.
+
+cred add(same 0, S) == S .
+
+***(
+  Both proofs use the claim itself as a hypothesis, and both need a rule for
+  when that is allowed. In induction: for an element that is smaller. In
+  coinduction: once an observation has been made. Ignore the rule, and one
+  can "prove" anything (lesson 30).
+)***
+
+*** 3. One needs the other
+
+***(
+  add(S, same 0) = S is just as true. But to see it at the head one needs
+  M + 0 = M, which is a fact about numbers, and takes induction.
+)***
+
+cred add(S, same 0) == S .
+
+bth WITH-LEMMA is
+  pr STREAMS .
+  var N : Nat . var S : Stream .
+  eq N + 0 = N .                          *** proved above by induction
+end
+
+cred add(S, same 0) == S .
+
+*** 4. What did BOBJ check here?
+
+***(
+  With "red" BOBJ calculates, and the rule of induction is up to us: in our
+  comments, or in the module SCHEME that we wrote.
+
+  With "cred" the rule is built into BOBJ. It chooses the observations, keeps
+  the claim as a hypothesis, and only uses it in the permitted way. Goguen,
+  Lin and Rosu have proved on paper that this is correct. Nobody has proved
+  that this program follows the paper, neither in Java nor in Lean. As with
+  any program, its answers are as good as its code and its tests.
+)***
+
+*** 5. The end of the course, and what Goguen was after
+
+***(
+  Look back at the road. Equations that a machine can run are programs. The
+  same equations, read as demands, are interfaces. A view says that a program
+  meets an interface. Modules with parameters are programs over interfaces,
+  and modules that take such modules can even hold a principle of proof.
+
+  Each step was a use of one idea: write down what matters, forget the rest,
+  and make the connections explicit. That idea did not stay in BOBJ. One finds
+  it in ML modules, in type classes, in Maude, in CafeOBJ, and in the way
+  mathematicians now organize their libraries for theorem provers.
+)***
+
+*** Try it: take any lesson, and break it on purpose. The answers of a small
+*** machine are the best teacher.

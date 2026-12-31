@@ -1,0 +1,132 @@
+[
+{
+"line": 9,
+"key": "th",
+"out": "==========================================\nth NIND"
+},
+{
+"line": 15,
+"key": "th",
+"out": "==========================================\nth TERM"
+},
+{
+"line": 19,
+"key": "th",
+"out": "==========================================\nth GOAL"
+},
+{
+"line": 23,
+"key": "th",
+"out": "==========================================\nth SCHEME"
+},
+{
+"line": 36,
+"key": "obj",
+"out": "==========================================\nobj NUMBERS"
+},
+{
+"line": 55,
+"key": "view",
+"out": "==========================================\nview NINDV"
+},
+{
+"line": 59,
+"key": "view",
+"out": "==========================================\nview ODDV"
+},
+{
+"line": 64,
+"key": "make",
+"out": "==========================================\nmake ODD-PROOF"
+},
+{
+"line": 65,
+"key": "red",
+"out": "==========================================\nreduce in ODD-PROOF : proof\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 80,
+"key": "obj",
+"out": "==========================================\nobj PEANO"
+},
+{
+"line": 90,
+"key": "obj",
+"out": "==========================================\nobj PEANO-Y"
+},
+{
+"line": 95,
+"key": "view",
+"out": "==========================================\nview PY"
+},
+{
+"line": 97,
+"key": "view",
+"out": "==========================================\nview ZEROV"
+},
+{
+"line": 101,
+"key": "make",
+"out": "==========================================\nmake ZERO-PROOF"
+},
+{
+"line": 102,
+"key": "red",
+"out": "==========================================\nreduce in ZERO-PROOF : proof\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 104,
+"key": "view",
+"out": "==========================================\nview NEXTV"
+},
+{
+"line": 108,
+"key": "make",
+"out": "==========================================\nmake NEXT-PROOF"
+},
+{
+"line": 109,
+"key": "red",
+"out": "==========================================\nreduce in NEXT-PROOF : proof\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 111,
+"key": "view",
+"out": "==========================================\nview ASSOCV"
+},
+{
+"line": 115,
+"key": "make",
+"out": "==========================================\nmake ASSOC-PROOF"
+},
+{
+"line": 116,
+"key": "red",
+"out": "==========================================\nreduce in ASSOC-PROOF : proof\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 127,
+"key": "obj",
+"out": "==========================================\nobj PEANO-LEMMAS"
+},
+{
+"line": 134,
+"key": "view",
+"out": "==========================================\nview PL"
+},
+{
+"line": 136,
+"key": "view",
+"out": "==========================================\nview COMMV"
+},
+{
+"line": 140,
+"key": "make",
+"out": "==========================================\nmake COMM-PROOF"
+},
+{
+"line": 141,
+"key": "red",
+"out": "==========================================\nreduce in COMM-PROOF : proof\nresult Bool: true\nrewrite time: ms       parse time: ms"
+}
+]

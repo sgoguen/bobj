@@ -24,6 +24,8 @@ structure Session where
   time : Nat := 0
   timeChecked : Bool := false
   dir : System.FilePath := "."
+  /-- the browser version has no files -/
+  files : Bool := true
   deriving Inhabited
 
 structure PCtx where
@@ -385,9 +387,15 @@ def opOrTerm (target : ModId) (name : String) (like : Option Op) : P (Op ⊕ Ter
     if c.size != 1 then err s!"module {t.name} has no unique operator {name}"
     return .inl c[0]!
 
+/-- The module whose parameters count: the parameters of a view, or the module. -/
+def paramOwner (main : ModId) : P ModId := do
+  match (← getMod main).view with
+  | some v => return (← getView v).main.getD main
+  | none => return main
+
 /-- Replace the parameters that are given already in the module `m`. -/
 def instParams (main m : ModId) (views : Array ViewId) (named : Bool := false) : P (ModId × Array ViewData) := do
-  let names := (← getMod main).paraNames
+  let names := (← getMod (← paramOwner main)).paraNames
   let mut m := m
   let mut used := #[]
   for i in [0:views.size] do
@@ -410,12 +418,6 @@ def paramAt (main : ModId) (i : Nat) : P ModId := do
   match s.paraMods[i]? with
   | some m => return m
   | none => fail .mod s!"module {s.name} has no {i+1}-th parameter"
-
-/-- The module whose parameters count: the parameters of a view, or the module. -/
-def paramOwner (main : ModId) : P ModId := do
-  match (← getMod main).view with
-  | some v => return (← getView v).main.getD main
-  | none => return main
 
 private def addOnce [BEq α] (a : Array α) (x : α) : Array α := if a.contains x then a else a.push x
 
@@ -744,6 +746,12 @@ partial def viewOp (v : ViewId) (quals : Bool) (warn : Bool) : P Unit := do
       if right.isNone then no n2 tgt t2
       err s!"No parse  at line {t1.line} column {t1.col}."
 
+/-- For the browser version: all that is in the view now was written down. -/
+partial def noteGiven (v : ViewId) : P Unit := do
+  if ← recording then
+    let d ← getView v
+    modRec fun r => { r with given := r.given.push (v, d.sortMap.size, d.opMap.size, d.trans.size) }
+
 /-- The declarations of a view. -/
 partial def viewBody (v : ViewId) (isLocal : Bool) : P Unit := do
   repeat
@@ -776,6 +784,7 @@ partial def localView (md : Option ModId) (source : ModId) : P ModId := do
   expect1 "is"
   let v ← newView "" source target
   viewBody v true
+  noteGiven v
   discard <| expect ["end", "endv", "weiv", "endview"]
   let t ← lastTok
   located (validate v) (return atPos t)
@@ -842,6 +851,7 @@ def viewDecl : P ViewId := do
   let v ← newView t.image source target
   if let some p := pm then modView v fun d => { d with main := some p }
   viewBody v false
+  noteGiven v
   located (do
     if let some l := views then
       modView v fun d => { d with views := l }
@@ -1046,7 +1056,8 @@ def letDecl (m : ModId) : P Unit := do
     let x ← parseTerm m st
     let o ← newOp t.image #[] (← getT x).sort (some (← modName m))
     addOp m o
-    addEquation m (← newEqn (← mkT (← getMod m) o #[]) x)
+    let e ← newEqn (← mkT (← getMod m) o #[]) x
+    addEquation m { e with home := (← modName m).str, line := u.line }
     echo (return s!"let {t.image} = {st}")
   catch e =>
     if e.kind == .quit || e.kind == .overflow then throw e
@@ -1113,7 +1124,7 @@ def equationDecl (m : ModId) : P Unit := do
   let ct ← if cond.isEmpty then pure none
     else some <$> parsePart cond "the condition of equation" k.line whole (parseTerm m cond)
   let mn := (← modName m).str
-  let e := { (← newEqn lt rt ct mn) with name }
+  let e := { (← newEqn lt rt ct mn) with name, home := mn, line := k.line }
   let warn (nl : String) (msg : String) : P Unit := do
     sep
     putLn s!"Warning at line {k.line}:{nl}\n{msg}The equation will be ignored for rewriting."
@@ -1175,7 +1186,8 @@ def membershipDecl (m : ModId) : P Unit := do
           modAttr o fun a => { a with info := "system-retract" }
           mkT s o #[x]
         else pure x
-      addEquation m (← newEqn left right c) : M _)
+      let e ← newEqn left right c
+      addEquation m { e with home := (← modName m).str, line := t.line } : M _)
   expect1 "."
 
 def defDecl (m : ModId) : P Unit := do
@@ -1235,6 +1247,9 @@ partial def moduleDecl (ty : Nat) : P ModId := do
   if !levels.isEmpty then modMod m fun s => { s with levels := some levels }
   if ← (← getMod m).paraMods.anyM fun p => isParameterized p then
     let b ← (← modPool).get
+    -- short names (`pr B is ...`) of other modules stay out: they are worked out
+    -- again for every instance, and may have the same name here
+    let b := b.filter fun (n, _) => !(n.isAtom && !n.subs.isEmpty)
     modMod m fun s => { s with bindings := some b }
   expect1 "is"
   if !(← modElt m) then syntaxErr (← peek)

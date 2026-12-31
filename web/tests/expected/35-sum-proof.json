@@ -1,0 +1,62 @@
+[
+{
+"line": 10,
+"key": "th",
+"out": "==========================================\nth NIND"
+},
+{
+"line": 16,
+"key": "th",
+"out": "==========================================\nth TERM"
+},
+{
+"line": 20,
+"key": "th",
+"out": "==========================================\nth GOAL"
+},
+{
+"line": 24,
+"key": "th",
+"out": "==========================================\nth SCHEME"
+},
+{
+"line": 37,
+"key": "obj",
+"out": "==========================================\nobj NUMBERS"
+},
+{
+"line": 53,
+"key": "view",
+"out": "==========================================\nview NINDV"
+},
+{
+"line": 59,
+"key": "view",
+"out": "==========================================\nview SUMV"
+},
+{
+"line": 66,
+"key": "make",
+"out": "==========================================\nmake SUM-PROOF"
+},
+{
+"line": 68,
+"key": "red",
+"out": "==========================================\nreduce in SUM-PROOF : proof\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 85,
+"key": "show",
+"out": "==========================================\n\nth SUM-PROOF is\n   sort Nat  .\n   ops 0 x l r l r l r : -> Nat .\n   ops base step proof : -> Bool .\n   op s _ : Nat -> Nat [prec 10] .\n   op _ + _ : Nat Nat -> Nat [assoc comm prec 40] .\n   op _ * _ : Nat Nat -> Nat [assoc comm prec 20] .\n   op sum : Nat -> Nat .\n   eq base = sum(0) + sum(0) == 0 * (s 0) .\n   eq sum(x) + sum(x) = x * (s x) .\n   eq step = sum(s x) + sum(s x) == (s x) * (s (s x)) .\n   eq proof = base and step .\n   eq 0 + N = N .\n   eq (s M) + N = s (M + N) .\n   eq 0 * N = 0 .\n   eq (s M) * N = (M * N) + N .\n   eq sum(0) = 0 .\n   eq sum(s N) = (s N) + sum(N) .\nend"
+},
+{
+"line": 87,
+"key": "red",
+"out": "==========================================\nreduce in SUM-PROOF : base\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 88,
+"key": "red",
+"out": "==========================================\nreduce in SUM-PROOF : step\nresult Bool: true\nrewrite time: ms       parse time: ms"
+}
+]

@@ -1,0 +1,52 @@
+[
+{
+"line": 8,
+"key": "bth",
+"out": "==========================================\nbth STREAM"
+},
+{
+"line": 18,
+"key": "bth",
+"out": "==========================================\nbth ZIP"
+},
+{
+"line": 47,
+"key": "set",
+"out": ""
+},
+{
+"line": 48,
+"key": "cred",
+"out": "==========================================\nc-reduce in ZIP : zip(zeros, ones) == blink\nusing cobasis for ZIP:\n   op head _ : Stream -> Nat [prec 15]\n   op tail _ : Stream -> Stream [prec 15]\n   ---------------------------------------\nreduced to: zip(zeros, ones) == blink\n-----------------------------------------\nadd rule (C1) : zip(zeros, ones) = blink\n-----------------------------------------\ntarget is: zip(zeros, ones) == blink\nexpand by: op head _ : Stream -> Nat [prec 15]\nreduced to: true\n     nf: 0\n-----------------------------------------\ntarget is: zip(zeros, ones) == blink\nexpand by: op tail _ : Stream -> Stream [prec 15]\nreduced to: zip(ones, zeros) == tail blink\n-----------------------------------------\nadd rule (C2) : zip(ones, zeros) = tail blink\n-----------------------------------------\ntarget is: tail zip(zeros, ones) == tail blink\nexpand by: op head _ : Stream -> Nat [prec 15]\nreduced to: true\n     nf: 1\n-----------------------------------------\ntarget is: tail zip(zeros, ones) == tail blink\nexpand by: op tail _ : Stream -> Stream [prec 15]\ndeduced using (C1) : true\n     nf: blink\n-----------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 49,
+"key": "set",
+"out": ""
+},
+{
+"line": 62,
+"key": "bth",
+"out": "==========================================\nbth ODD-EVEN"
+},
+{
+"line": 72,
+"key": "cred",
+"out": "==========================================\nc-reduce in ODD-EVEN : zip(odd S, even S) == S\nusing cobasis for ODD-EVEN:\n   op head _ : Stream -> Nat [prec 15]\n   op tail _ : Stream -> Stream [prec 15]\n   ---------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 73,
+"key": "cred",
+"out": "==========================================\nc-reduce in ODD-EVEN : odd zip(S, T) == S\nusing cobasis for ODD-EVEN:\n   op head _ : Stream -> Nat [prec 15]\n   op tail _ : Stream -> Stream [prec 15]\n   ---------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 77,
+"key": "cred",
+"out": "==========================================\nc-reduce in ODD-EVEN : zip(ones, zeros) == blink\nusing cobasis for ODD-EVEN:\n   op head _ : Stream -> Nat [prec 15]\n   op tail _ : Stream -> Stream [prec 15]\n   ---------------------------------------\nresult: false\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 78,
+"key": "cred",
+"out": "==========================================\nc-reduce in ODD-EVEN : zip(S, T) == zip(T, S)\nusing cobasis for ODD-EVEN:\n   op head _ : Stream -> Nat [prec 15]\n   op tail _ : Stream -> Stream [prec 15]\n   ---------------------------------------\nresult: false\nc-rewrite time: ms     parse time: ms"
+}
+]

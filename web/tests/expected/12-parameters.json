@@ -1,0 +1,37 @@
+[
+{
+"line": 11,
+"key": "obj",
+"out": "==========================================\nobj LIST"
+},
+{
+"line": 32,
+"key": "show",
+"out": "==========================================\n\nth TRIV is\n   sort Elt  .\nend"
+},
+{
+"line": 36,
+"key": "red",
+"out": "==========================================\nreduce in LIST[NAT] : reverse(1 2 3)\nresult List: 3 2 1\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 37,
+"key": "red",
+"out": "==========================================\nreduce in LIST[QID] : reverse('to 'be 'or 'not)\nresult List: 'not 'or 'be 'to\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 46,
+"key": "th",
+"out": "==========================================\nWarning at line 51:\nThe condition has variables not in the LHS.\nThe equation will be ignored for rewriting.\n==========================================\nth ORDERED"
+},
+{
+"line": 60,
+"key": "obj",
+"out": "==========================================\nobj SORT"
+},
+{
+"line": 71,
+"key": "red",
+"out": "==========================================\nreduce in SORT[NAT] : sort (3 1 2)\nresult List: 1 2 3\nrewrite time: ms       parse time: ms"
+}
+]

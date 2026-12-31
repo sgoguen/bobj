@@ -474,6 +474,6 @@ def Equation.mapM (e : Equation) (f : TermId → M TermId) : M Equation := do
   let l ← f e.left
   let r ← f e.right
   let c ← e.cond.mapM f
-  return { ← newEqn l r c e.info with name := e.name }
+  return { ← newEqn l r c e.info with name := e.name, home := e.home, line := e.line }
 
 end Bobj

@@ -1,0 +1,222 @@
+[
+{
+"line": 7,
+"key": "obj",
+"out": "==========================================\nobj PEANO"
+},
+{
+"line": 19,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 20,
+"key": "op",
+"out": "==========================================\nop n : -> Nat"
+},
+{
+"line": 21,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : 0 + n\nresult Nat: n\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 22,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : n + 0\nresult Nat: n + 0\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 23,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 25,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 26,
+"key": "ops",
+"out": "==========================================\nops m n : -> Nat"
+},
+{
+"line": 27,
+"key": "eq",
+"out": "==========================================\neq m + n = n + m"
+},
+{
+"line": 28,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s m) + n\nresult Nat: s (n + m)\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 29,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : n + (s m)\nresult Nat: n + s m\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 30,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 41,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 42,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : 0 + 0 == 0\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 43,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 44,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 45,
+"key": "op",
+"out": "==========================================\nop n : -> Nat"
+},
+{
+"line": 46,
+"key": "eq",
+"out": "==========================================\neq n + 0 = n"
+},
+{
+"line": 47,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s n) + 0 == s n\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 48,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 52,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 53,
+"key": "op",
+"out": "==========================================\nop m : -> Nat"
+},
+{
+"line": 54,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : 0 + (s m) == s (0 + m)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 55,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 56,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 57,
+"key": "ops",
+"out": "==========================================\nops m n : -> Nat"
+},
+{
+"line": 58,
+"key": "eq",
+"out": "==========================================\neq n + (s m) = s (n + m)"
+},
+{
+"line": 59,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s n) + (s m) == s ((s n) + m)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 60,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 64,
+"key": "obj",
+"out": "==========================================\nobj LEMMAS"
+},
+{
+"line": 71,
+"key": "open",
+"out": "==========================================\nopen LEMMAS"
+},
+{
+"line": 72,
+"key": "op",
+"out": "==========================================\nop n : -> Nat"
+},
+{
+"line": 73,
+"key": "red",
+"out": "==========================================\nreduce in LEMMAS : 0 + n == n + 0\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 74,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 75,
+"key": "open",
+"out": "==========================================\nopen LEMMAS"
+},
+{
+"line": 76,
+"key": "ops",
+"out": "==========================================\nops m n : -> Nat"
+},
+{
+"line": 77,
+"key": "eq",
+"out": "==========================================\neq m + n = n + m"
+},
+{
+"line": 78,
+"key": "red",
+"out": "==========================================\nreduce in LEMMAS : (s m) + n == n + (s m)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 79,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 89,
+"key": "obj",
+"out": "==========================================\nobj NUMBERS"
+},
+{
+"line": 99,
+"key": "open",
+"out": "==========================================\nopen NUMBERS"
+},
+{
+"line": 100,
+"key": "ops",
+"out": "==========================================\nops a b c : -> Nat"
+},
+{
+"line": 101,
+"key": "red",
+"out": "==========================================\nreduce in NUMBERS : a + (s b) + c == (s c) + b + a\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 102,
+"key": "close",
+"out": "==========================================\nclose"
+}
+]

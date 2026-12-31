@@ -1,0 +1,47 @@
+[
+{
+"line": 11,
+"key": "th",
+"out": "==========================================\nth FUN"
+},
+{
+"line": 22,
+"key": "obj",
+"out": "==========================================\nobj LIST"
+},
+{
+"line": 29,
+"key": "obj",
+"out": "==========================================\nobj MAP"
+},
+{
+"line": 47,
+"key": "obj",
+"out": "==========================================\nobj LENGTHS"
+},
+{
+"line": 56,
+"key": "obj",
+"out": "==========================================\nobj DOUBLES"
+},
+{
+"line": 63,
+"key": "make",
+"out": "==========================================\nmake DOUBLE-ALL"
+},
+{
+"line": 67,
+"key": "red",
+"out": "==========================================\nreduce in DOUBLE-ALL : map (1 , 2 , 3)\nresult Out: 2 , 4 , 6\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 69,
+"key": "make",
+"out": "==========================================\nmake LENGTH-ALL"
+},
+{
+"line": 73,
+"key": "red",
+"out": "==========================================\nreduce in LENGTH-ALL : map ('not , 'to , 'be)\nresult Out: 3 , 2 , 2\nrewrite time: ms       parse time: ms"
+}
+]

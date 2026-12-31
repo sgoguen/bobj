@@ -1,0 +1,77 @@
+***(
+  3. Peano arithmetic
+
+  Let's pretend that there are no numbers. Zero, and "the one after", are
+  enough to build all of them, and four equations to add and multiply. We
+  will need this small module again and again: it is the fruit fly of
+  equational proof.
+)***
+
+*** 1. Numbers from nothing
+
+obj PEANO is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .              *** s 0 is one, s s 0 is two
+  op _+_ : Nat Nat -> Nat [prec 30] .
+  op _*_ : Nat Nat -> Nat [prec 20] .
+  vars M N : Nat .
+
+  eq 0 + N = N .
+  eq (s M) + N = s (M + N) .                  *** move one "s" outside
+  eq 0 * N = 0 .
+  eq (s M) * N = N + (M * N) .
+end
+
+red s s 0 + s s 0 .
+red s s s 0 * s s 0 .
+
+***(
+  Read the steps of the first one. At every step the left argument gets
+  smaller, and so it must end. The shape of the definition, one equation
+  for 0 and one for s M, is the shape of the numbers.
+)***
+
+*** 2. More definitions in the same shape
+
+obj FACTORIAL is
+  pr PEANO .
+  op _! : Nat -> Nat [prec 5] .
+  op sum : Nat -> Nat .
+  var N : Nat .
+
+  eq 0 ! = s 0 .
+  eq (s N) ! = (s N) * (N !) .
+  eq sum(0) = 0 .
+  eq sum(s N) = (s N) + sum(N) .
+end
+
+red (s s s 0) ! .
+red sum(s s s 0) .
+
+*** 3. Calculating with something unknown
+
+*** The constant n stands for a number that nobody has told us.
+
+open PEANO .
+  op n : -> Nat .
+  red s s 0 + n .
+  red n + s s 0 .
+close
+
+***(
+  The first one works out: the equations look at the left argument, and
+  there they find s s 0. In the second one no left side fits n + ..., and
+  nothing happens. But n + s s 0 and s s 0 + n are equal for every number!
+  That is true about numbers, and yet no equation says it. Lesson 28 proves
+  it, and then we will know why it takes a proof.
+)***
+
+*** 4. The built-in numbers
+
+*** For real work there is a module NAT with ordinary numerals and fast
+*** arithmetic.
+
+red in NAT : 1000 * 1000 + 7 .
+
+*** Try it: define "double", or subtraction that stops at 0.

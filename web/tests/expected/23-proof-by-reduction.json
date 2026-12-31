@@ -1,0 +1,42 @@
+[
+{
+"line": 11,
+"key": "obj",
+"out": "==========================================\nobj PEANO"
+},
+{
+"line": 21,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s (s 0)) + (s 0) == (s 0) + (s (s 0))\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 37,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 38,
+"key": "op",
+"out": "==========================================\nop n : -> Nat"
+},
+{
+"line": 39,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s 0) + n == s n\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 40,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : n + (s 0) == s n\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 41,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 61,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s 0) + (s 0) == s 0\nresult Bool: false\nrewrite time: ms       parse time: ms"
+}
+]

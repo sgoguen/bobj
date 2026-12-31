@@ -1,0 +1,117 @@
+***(
+  31. What repeats in a proof by induction
+
+  Two theorems with two proof scores. Find the parts that have nothing to do
+  with the theorem.
+)***
+
+obj NUMBERS is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [assoc comm prec 40] .
+  op _*_ : Nat Nat -> Nat [assoc comm prec 20] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq s M + N = s (M + N) .
+  eq 0 * N = 0 .
+  eq s M * N = M * N + N .
+  op sum : Nat -> Nat .
+  eq sum(0) = 0 .
+  eq sum(s N) = s N + sum(N) .
+  op odds : Nat -> Nat .                  *** 1 + 3 + 5 + ...
+  eq odds(0) = 0 .
+  eq odds(s N) = s (N + N) + odds(N) .
+end
+
+*** 1. Two scores
+
+*** Theorem A:  sum(n) + sum(n) = n * s n
+
+open NUMBERS .
+  red sum(0) + sum(0) == 0 * s 0 .
+close
+open NUMBERS .
+  op x : -> Nat .
+  eq sum(x) + sum(x) = x * s x .
+  red sum(s x) + sum(s x) == s x * s s x .
+close
+
+*** Theorem B:  odds(n) = n * n
+
+open NUMBERS .
+  red odds(0) == 0 * 0 .
+close
+open NUMBERS .
+  op x : -> Nat .
+  eq odds(x) = x * x .
+  red odds(s x) == s x * s x .
+close
+
+*** 2. The pattern
+
+***(
+  Take away the formulas and this is left, where l(x) and r(x) stand for the
+  two sides of the claim:
+
+      show     l(0)   == r(0)
+      let x be arbitrary
+      suppose  l(x)    = r(x)
+      show     l(s x) == r(s x)
+
+  In a functional language we would write a function with l and r as
+  parameters. But look at what is needed inside: two questions, a new
+  constant, and an added equation. That is not a value. It is the content of
+  a module.
+
+  So the pattern should be a module, with the claim as its parameter. And as
+  the claim is needed at 0, at x and at s x, the claim must be something
+  that can be used three times with another argument: a module with a
+  parameter too.
+)***
+
+*** 3. A clumsy first version
+
+***(
+  Without higher-order modules the best one can do is ask the user for all
+  the pieces.
+)***
+
+th PIECES is
+  sort Nat .
+  ops l0 r0 lx rx lsx rsx : -> Nat .
+end
+
+th CLUMSY[P :: PIECES] is
+  let base = l0 == r0 .
+  eq lx = rx .
+  let step = lsx == rsx .
+  let proof = base and step .
+end
+
+obj PIECES-OF-B is
+  pr NUMBERS .
+  op x : -> Nat .
+  ops l0 r0 lx rx lsx rsx : -> Nat .
+  eq l0 = odds(0) .    eq r0 = 0 * 0 .
+  eq lsx = odds(s x) . eq rsx = s x * s x .
+end
+
+view PB from PIECES to PIECES-OF-B is
+  sort Nat to Nat .
+  op lx to odds(x) .
+  op rx to x * x .
+end
+
+make B-PROOF is CLUMSY[PB] end
+red proof .
+
+***(
+  It works, but nothing holds the six pieces together. A user can put 0 in
+  one of them and s 0 in another, and CLUMSY can not notice. The three
+  copies should be made by the scheme. The next lessons do that, one idea at
+  a time.
+)***
+
+*** Try it: change lsx to odds(x) and rsx to x * x. The "proof" is still
+*** true. What did it prove?

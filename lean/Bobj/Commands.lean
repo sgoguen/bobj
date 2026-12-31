@@ -230,7 +230,16 @@ def credCommand : P Unit := do
       modS fun s => { s with cobasisUpdated := false }
     (flush : M Unit)
     let t2 ← now
-    let ok ← behavioralReduce m left right (← getS).trace
+    let trace := (← getS).trace
+    let ok ← if ← recording then do
+        -- the trace goes to the recorder as well, or only there
+        let out := (← readThe Ctx).out
+        let before ← out.modifyGet fun s => (s, "")
+        let ok ← behavioralReduce m left right true
+        let log ← out.modifyGet fun s => (s, before ++ if trace then s else "")
+        modRec fun r => { r with log }
+        pure ok
+      else behavioralReduce m left right trace
     putLn s!"result: {ok}"
     putLn s!"c-rewrite time: {(← now) - t2}ms     parse time: {t1 - t0}ms"
   catch e =>
@@ -628,6 +637,7 @@ partial def command : P Bool := do
 /-- `in FILE` -/
 partial def inCommand : P Unit := do
   let n ← nameTok
+  if !(← getS).files then err s!"\"in\" is not available here: there are no files to read"
   let dir := (← getS).dir
   let base := (dir / n).toString
   let isFile (p : String) : P Bool := (io (do
@@ -670,7 +680,7 @@ partial def batch : P Unit := do
     err s!"Unknown token {t.image} at line {t.line}, column {t.endCol}."
 
 partial def printErr (e : Err) : P Unit := do
-  if e.kind == .overflow then putLn "stack overflow, there might have an infinite reduction."
+  if e.kind == .overflow then putLn e.msg
   else if e.msg.startsWith "multiple parsing results:" then putLn e.msg
   else if e.msg.startsWith "format:" then putLn (e.msg.drop 7)
   else if e.msg.isEmpty then putLn "BOBJ system error"

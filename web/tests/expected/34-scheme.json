@@ -1,0 +1,37 @@
+[
+{
+"line": 9,
+"key": "th",
+"out": "==========================================\nth NIND"
+},
+{
+"line": 15,
+"key": "th",
+"out": "==========================================\nth TERM"
+},
+{
+"line": 19,
+"key": "th",
+"out": "==========================================\nth GOAL"
+},
+{
+"line": 25,
+"key": "th",
+"out": "==========================================\nth SCHEME"
+},
+{
+"line": 71,
+"key": "show",
+"out": "==========================================\n\nth SCHEME [ N :: NIND, G :: GOAL[(N:NIND)] ] is\n   protecting TERM[(N:NIND)] B H C .\n   sort Nat  .\n   ops 0 x l r l r l r : -> Nat .\n   ops base step proof : -> Bool .\n   op s _ : Nat -> Nat [prec 10] .\n   eq base = l == r .\n   eq l = r .\n   eq step = l == r .\n   eq proof = base and step .\nend"
+},
+{
+"line": 78,
+"key": "red",
+"out": "==========================================\nreduce in SCHEME : base\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 79,
+"key": "red",
+"out": "==========================================\nreduce in SCHEME : step\nresult Bool: false\nrewrite time: ms       parse time: ms"
+}
+]

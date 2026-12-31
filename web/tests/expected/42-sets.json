@@ -1,0 +1,52 @@
+[
+{
+"line": 16,
+"key": "bth",
+"out": "==========================================\nbth BASICSET"
+},
+{
+"line": 27,
+"key": "red",
+"out": "==========================================\nreduce in BASICSET : add(1, add(2, empty)) == add(2, add(1, empty))\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 28,
+"key": "cred",
+"out": "==========================================\nc-reduce in BASICSET : add(M, add(N, S)) == add(N, add(M, S))\nusing cobasis for BASICSET:\n   op _ in _ : Nat Set -> Bool [prec 41]\n   ---------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 29,
+"key": "cred",
+"out": "==========================================\nc-reduce in BASICSET : add(M, add(M, S)) == add(M, S)\nusing cobasis for BASICSET:\n   op _ in _ : Nat Set -> Bool [prec 41]\n   ---------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 39,
+"key": "bth",
+"out": "==========================================\nbth SET"
+},
+{
+"line": 50,
+"key": "cred",
+"out": "==========================================\nc-reduce in SET : S1 U S2 == S2 U S1\nusing cobasis for SET:\n   op _ in _ : Nat Set -> Bool [prec 41]\n   ---------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 51,
+"key": "cred",
+"out": "==========================================\nc-reduce in SET : S1 U (S2 @ S3) == (S1 U S2) @ (S1 U S3)\nusing cobasis for SET:\n   op _ in _ : Nat Set -> Bool [prec 41]\n   ---------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 52,
+"key": "cred",
+"out": "==========================================\nc-reduce in SET : neg(S1 U S2) == neg(S1) @ neg(S2)\nusing cobasis for SET:\n   op _ in _ : Nat Set -> Bool [prec 41]\n   ---------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 53,
+"key": "cred",
+"out": "==========================================\nc-reduce in SET : neg(neg(S1)) == S1\nusing cobasis for SET:\n   op _ in _ : Nat Set -> Bool [prec 41]\n   ---------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 57,
+"key": "cred",
+"out": "==========================================\nc-reduce in SET : neg(S1 U S2) == neg(S1) U neg(S2)\nusing cobasis for SET:\n   op _ in _ : Nat Set -> Bool [prec 41]\n   ---------------------------------------\nresult: false\nc-rewrite time: ms     parse time: ms"
+}
+]

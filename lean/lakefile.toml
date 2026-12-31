@@ -8,3 +8,7 @@ name = "Bobj"
 [[lean_exe]]
 name = "bobj"
 root = "Main"
+
+[[lean_exe]]
+name = "webtest"
+root = "WebTest"

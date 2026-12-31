@@ -1,0 +1,42 @@
+[
+{
+"line": 11,
+"key": "obj",
+"out": "==========================================\nobj LOOP"
+},
+{
+"line": 19,
+"key": "red",
+"out": "==========================================\nreduce in LOOP : f(a)\n==========================================\nstack overflow, there might have an infinite reduction."
+},
+{
+"line": 30,
+"key": "obj",
+"out": "==========================================\nobj FORK"
+},
+{
+"line": 37,
+"key": "red",
+"out": "==========================================\nreduce in FORK : a\nresult S: b\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 38,
+"key": "red",
+"out": "==========================================\nreduce in FORK : b == c\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 57,
+"key": "obj",
+"out": "==========================================\nobj LAZY"
+},
+{
+"line": 70,
+"key": "red",
+"out": "==========================================\nreduce in LAZY : from (2 + 3)\nresult List: 5 & from 6\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 71,
+"key": "red",
+"out": "==========================================\nreduce in LAZY : head (tail (tail (from 5)))\nresult NzNat: 7\nrewrite time: ms       parse time: ms"
+}
+]

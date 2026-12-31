@@ -1,0 +1,99 @@
+***(
+  34. SCHEME: a module that builds proofs
+
+  All the parts are there: a place for induction (NIND), an arbitrary
+  element (TERM), and a claim that waits for an element (GOAL). Now the
+  pattern of lesson 31 can be written down once and for all.
+)***
+
+th NIND is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+end
+
+th TERM[N :: NIND] is
+  op x : -> Nat .
+end
+
+th GOAL[N :: NIND][X :: TERM[N]] is
+  ops l r : -> Nat .
+end
+
+*** 1. The scheme
+
+th SCHEME[N :: NIND, G :: GOAL[N]] is
+  pr TERM[N] .
+  pr B is G[view to TERM[N] is op x to 0 . end] .
+  pr H is G[view to TERM[N] is op x to x . end] .
+  pr C is G[view to TERM[N] is op x to s x . end] .
+  let base = l.B == r.B .
+  eq l.H = r.H .
+  let step = l.C == r.C .
+  let proof = base and step .
+end
+
+***(
+  Line by line:
+
+  N :: NIND, G :: GOAL[N]
+      The scheme takes the numbers, and a claim about those numbers. The type
+      of G mentions N, as in lesson 16. G has its first group filled in, and
+      its second still open. So a parameterized module is passed, as in
+      lesson 19.
+
+  pr TERM[N] .
+      "Let x be arbitrary."
+
+  pr B is G[view to TERM[N] is op x to 0 . end] .
+      The claim for 0. B is its short name.
+  pr H is G[view to TERM[N] is op x to x . end] .
+      The claim for x: the induction hypothesis.
+  pr C is G[view to TERM[N] is op x to s x . end] .
+      The claim for s x: the conclusion.
+
+      One argument, G, used three times, as in lesson 20. The views do the
+      substitution that we did by hand in the proof score.
+
+  let base = l.B == r.B .
+      A question: are the two sides of the base case equal? "l.B" is the l
+      of the copy B.
+  eq l.H = r.H .
+      Not a question but an equation. From here on the hypothesis is assumed.
+  let step = l.C == r.C .
+      A question again.
+  let proof = base and step .
+      Both must hold.
+)***
+
+*** 2. What it looks like before it is used
+
+show SCHEME .
+
+***(
+  Three times l and r, all without a meaning yet, since no claim was given.
+  Reducing "proof" here shows the bare questions:
+)***
+
+red in SCHEME : base .
+red in SCHEME : step .
+
+*** 3. Why is this sound?
+
+***(
+  The scheme is right if N has no elements but 0, s 0, s s 0, ... The
+  hypothesis is an equation about the constant x and says nothing of other
+  elements. This is why the mistake from lesson 30, a hypothesis for all
+  numbers, can not happen here: the user of SCHEME never writes the
+  hypothesis.
+
+  That was an argument in plain words. BOBJ does not check it, and neither
+  does this page. But it has to be made only once, for the scheme, and not
+  again for every proof.
+)***
+
+*** Put the cursor on "th SCHEME" and look at its imports in the panel. In
+*** the next lesson the three copies get filled in.
+
+*** Try it: a scheme for proof by cases, without "eq l.H = r.H". Which
+*** claims can it still prove?

@@ -45,8 +45,8 @@ def completeEquation (m : ModId) (e : Equation) : M Unit := do
         let c ← e.cond.mapM inst
         let v ← match c with | some c => boolValue c | none => pure 1
         if known || (← eqT a b) || (← isSubterm a b) then return none
-        if v == 1 then return some (← newEqn a b)
-        if keepOpen then return some (← newEqn a b c)
+        if v == 1 then return some { ← newEqn a b with home := e.home, line := e.line }
+        if keepOpen then return some { ← newEqn a b c with home := e.home, line := e.line }
         return none
       let mut pool := #[]
       for x in vars do pool := pool ++ (← instantiate [x] true).toArray

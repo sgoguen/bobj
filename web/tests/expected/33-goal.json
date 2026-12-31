@@ -1,0 +1,67 @@
+[
+{
+"line": 8,
+"key": "th",
+"out": "==========================================\nth NIND"
+},
+{
+"line": 14,
+"key": "th",
+"out": "==========================================\nth TERM"
+},
+{
+"line": 20,
+"key": "th",
+"out": "==========================================\nth GOAL"
+},
+{
+"line": 42,
+"key": "obj",
+"out": "==========================================\nobj NUMBERS"
+},
+{
+"line": 58,
+"key": "view",
+"out": "==========================================\nview NINDV"
+},
+{
+"line": 62,
+"key": "make",
+"out": "==========================================\nmake NUMBER-GOAL"
+},
+{
+"line": 64,
+"key": "show",
+"out": "==========================================\n\nth NUMBER-GOAL [ X :: TERM[NINDV] ] is\n   sort Nat  .\n   ops 0 x l r : -> Nat .\n   op s _ : Nat -> Nat [prec 10] .\n   op _ + _ : Nat Nat -> Nat [assoc comm prec 40] .\n   op _ * _ : Nat Nat -> Nat [assoc comm prec 20] .\n   op sum : Nat -> Nat .\n   eq 0 + N = N .\n   eq (s M) + N = s (M + N) .\n   eq 0 * N = 0 .\n   eq (s M) * N = (M * N) + N .\n   eq sum(0) = 0 .\n   eq sum(s N) = (s N) + sum(N) .\nend"
+},
+{
+"line": 80,
+"key": "view",
+"out": "==========================================\nview SUMV"
+},
+{
+"line": 97,
+"key": "th",
+"out": "==========================================\nth CLAIM-AT-TWO"
+},
+{
+"line": 103,
+"key": "make",
+"out": "==========================================\nmake SUM-AT-TWO"
+},
+{
+"line": 105,
+"key": "red",
+"out": "==========================================\nreduce in SUM-AT-TWO : left\nresult Nat: s (s (s (s (s (s 0)))))\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 106,
+"key": "red",
+"out": "==========================================\nreduce in SUM-AT-TWO : right\nresult Nat: s (s (s (s (s (s 0)))))\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 107,
+"key": "red",
+"out": "==========================================\nreduce in SUM-AT-TWO : left == right\nresult Bool: true\nrewrite time: ms       parse time: ms"
+}
+]

@@ -1,0 +1,62 @@
+[
+{
+"line": 11,
+"key": "obj",
+"out": "==========================================\nobj LOGIC"
+},
+{
+"line": 26,
+"key": "red",
+"out": "==========================================\nreduce in LOGIC : if p then q\nresult Prop: not p or q\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 27,
+"key": "red",
+"out": "==========================================\nreduce in LOGIC : not (if p then q)\nresult Prop: p and not q\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 28,
+"key": "red",
+"out": "==========================================\nreduce in LOGIC : not (p and q or (not r))\nresult Prop: (not p or not q) and r\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 38,
+"key": "parse",
+"out": "==========================================\nparse: p and q or r\ntime: ms\nresult:\n_ or _ : Prop Prop -> Prop [prec 30]\n  _ and _ : Prop Prop -> Prop [prec 20]\n    p : -> Prop\n    q : -> Prop\n  r : -> Prop"
+},
+{
+"line": 39,
+"key": "parse",
+"out": "==========================================\nparse: p and ( q or r )\ntime: ms\nresult:\n_ and _ : Prop Prop -> Prop [prec 20]\n  p : -> Prop\n  _ or _ : Prop Prop -> Prop [prec 30]\n    q : -> Prop\n    r : -> Prop"
+},
+{
+"line": 46,
+"key": "obj",
+"out": "==========================================\nobj ARROWS"
+},
+{
+"line": 52,
+"key": "red",
+"out": "==========================================\nmultiple parsing results:\n------------------------------------------\n_ => _ : Type Type -> Type [prec 41]\n  int : -> Type\n  _ => _ : Type Type -> Type [prec 41]\n    int : -> Type\n    bool : -> Type\n------------------------------------------\n_ => _ : Type Type -> Type [prec 41]\n  _ => _ : Type Type -> Type [prec 41]\n    int : -> Type\n    int : -> Type\n  bool : -> Type\n------------------------------------------\nat line 52."
+},
+{
+"line": 57,
+"key": "obj",
+"out": "==========================================\nobj ARROWS2"
+},
+{
+"line": 63,
+"key": "red",
+"out": "==========================================\nreduce in ARROWS2 : int => (int => bool)\nresult Type: int => (int => bool)\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 67,
+"key": "obj",
+"out": "==========================================\nobj MESSAGES"
+},
+{
+"line": 74,
+"key": "red",
+"out": "==========================================\nreduce in MESSAGES : 'ann tells 'bob that 'carl is late\nresult Message: 'ann tells 'bob that 'carl is late\nrewrite time: ms       parse time: ms"
+}
+]

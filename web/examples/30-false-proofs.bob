@@ -1,0 +1,116 @@
+***(
+  30. How an invalid proof score can return true
+
+  BOBJ answers "true" when two terms reduce to the same thing, using all
+  equations in sight. If one of them should not be there, the answer is
+  still "true". Here are four ways to be fooled.
+)***
+
+obj PEANO is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [prec 30] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq (s M) + N = s (M + N) .
+end
+
+*** 1. Assuming what is to be proved
+
+***(
+  The claim is false: n + m = n, for all n and m. The proof is by induction
+  on m, and all of its answers are true. The first equation in each part is
+  the lemma from lesson 26, which is fine.
+)***
+
+open PEANO .                              *** base: m is 0
+  op n : -> Nat .
+  eq N + 0 = N .
+  red n + 0 == n .
+close
+
+open PEANO .                              *** step
+  ops m n : -> Nat .
+  eq N + 0 = N .
+  var K : Nat .
+  eq n + K = n .                          *** wrong: the claim for ALL K
+  red n + s m == n .
+close
+
+***(
+  Base true, step true, claim false: 1 + 1 is not 1. The hypothesis should
+  be about the one number m. Someone wrote a variable, and so assumed the
+  claim for every number, the number s m included. What has been established
+  is this: IF n + k = n for every k, THEN n + s m = n. That is correct, and
+  worthless.
+)***
+
+*** The honest step:
+
+open PEANO .
+  ops m n : -> Nat .
+  eq N + 0 = N .
+  eq n + m = n .
+  red n + s m == n .
+close
+
+*** 2. Forgetting the base case
+
+*** The claim: n = s n. The step works, with a correct hypothesis!
+
+open PEANO .
+  op n : -> Nat .
+  eq s n = n .
+  red s s n == s n .
+close
+
+*** Without the base case it means nothing. Here is the base case:
+
+red in PEANO : 0 == s 0 .
+
+*** 3. An equation that contradicts the rest
+
+***(
+  A false "lemma" can make everything true. From 0 = s 0 follows that all
+  numbers are equal.
+)***
+
+open PEANO .
+  eq s N = 0 .                            *** says that every s N is 0
+  red s s s 0 + s 0 == s s 0 .
+close
+
+*** 4. A constant that is not arbitrary
+
+*** The claim: every number is its own double.
+
+open PEANO .
+  op n : -> Nat .
+  eq n = 0 .                              *** "let n be, say, 0"
+  red n + n == n .
+close
+
+*** 5. Four different things
+
+***(
+  It pays to keep these apart, in this course and elsewhere:
+
+  - An equational reduction: one term was rewritten to another by the given
+    equations. That is what BOBJ does, and all it does.
+  - A proof score that ran: each "red" in a script gave true.
+  - A valid rule: the reason why these reductions together imply the claim,
+    such as induction. The rule is an argument in your head or in a comment.
+    So is the check that hypotheses use constants, that no case is missing,
+    and that added equations are justified.
+  - A formally verified proof: a proof checked in every detail, rule and
+    all, by a small trusted program, as in Lean, Rocq or Isabelle.
+
+  This page runs a BOBJ that is written in Lean. That does not turn proof
+  scores into Lean proofs. Lean was used here as a programming language. It
+  has not checked the interpreter against a specification, and it has not
+  checked any argument in these lessons.
+)***
+
+*** Try it: "prove" by a wrong score that all numbers are 0. Then find the
+*** line that a careful reader would object to.

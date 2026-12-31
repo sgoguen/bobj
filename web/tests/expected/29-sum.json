@@ -1,0 +1,57 @@
+[
+{
+"line": 17,
+"key": "obj",
+"out": "==========================================\nobj NUMBERS"
+},
+{
+"line": 33,
+"key": "red",
+"out": "==========================================\nreduce in NUMBERS : sum(s (s (s (s 0))))\nresult Nat: s (s (s (s (s (s (s (s (s (s 0)))))))))\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 40,
+"key": "red",
+"out": "==========================================\nreduce in NUMBERS : sum(s (s (s (s 0)))) + sum(s (s (s (s 0)))) == (s (s\n    (s (s 0)))) * (s (s (s (s (s 0)))))\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 44,
+"key": "open",
+"out": "==========================================\nopen NUMBERS"
+},
+{
+"line": 45,
+"key": "red",
+"out": "==========================================\nreduce in NUMBERS : sum(0) + sum(0) == 0 * (s 0)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 46,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 48,
+"key": "open",
+"out": "==========================================\nopen NUMBERS"
+},
+{
+"line": 49,
+"key": "op",
+"out": "==========================================\nop n : -> Nat"
+},
+{
+"line": 50,
+"key": "eq",
+"out": "==========================================\neq sum(n) + sum(n) = n * (s n)"
+},
+{
+"line": 51,
+"key": "red",
+"out": "==========================================\nreduce in NUMBERS : sum(s n) + sum(s n) == (s n) * (s (s n))\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 52,
+"key": "close",
+"out": "==========================================\nclose"
+}
+]

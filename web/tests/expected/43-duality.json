@@ -1,0 +1,72 @@
+[
+{
+"line": 9,
+"key": "obj",
+"out": "==========================================\nobj PEANO"
+},
+{
+"line": 19,
+"key": "bth",
+"out": "==========================================\nbth STREAMS"
+},
+{
+"line": 51,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 52,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : 0 + 0 == 0\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 53,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 54,
+"key": "open",
+"out": "==========================================\nopen PEANO"
+},
+{
+"line": 55,
+"key": "op",
+"out": "==========================================\nop x : -> Nat"
+},
+{
+"line": 56,
+"key": "eq",
+"out": "==========================================\neq x + 0 = x"
+},
+{
+"line": 57,
+"key": "red",
+"out": "==========================================\nreduce in PEANO : (s x) + 0 == s x\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 58,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 62,
+"key": "cred",
+"out": "==========================================\nc-reduce in STREAMS : add(same 0, S) == S\nusing cobasis for STREAMS:\n   op head _ : Stream -> Nat [prec 15]\n   op tail _ : Stream -> Stream [prec 15]\n   ---------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 78,
+"key": "cred",
+"out": "==========================================\nc-reduce in STREAMS : add(S, same 0) == S\nusing cobasis for STREAMS:\n   op head _ : Stream -> Nat [prec 15]\n   op tail _ : Stream -> Stream [prec 15]\n   ---------------------------------------\nresult: false\nc-rewrite time: ms     parse time: ms"
+},
+{
+"line": 80,
+"key": "bth",
+"out": "==========================================\nbth WITH-LEMMA"
+},
+{
+"line": 86,
+"key": "cred",
+"out": "==========================================\nc-reduce in WITH-LEMMA : add(S, same 0) == S\nusing cobasis for WITH-LEMMA:\n   op head _ : Stream -> Nat [prec 15]\n   op tail _ : Stream -> Stream [prec 15]\n   ---------------------------------------\nresult: true\nc-rewrite time: ms     parse time: ms"
+}
+]

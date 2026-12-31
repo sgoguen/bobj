@@ -1,0 +1,102 @@
+***(
+  32. NIND and TERM: what induction needs
+
+  Part V builds the induction scheme that Joseph Goguen and Kai Lin
+  published as an example of higher-order modules in BOBJ. We start with the
+  two smallest theories.
+)***
+
+*** 1. NIND: where can one do induction?
+
+***(
+  The scheme says "0" and "s". It needs to know nothing else about numbers,
+  not even that + exists. That is what this theory states:
+)***
+
+th NIND is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+end
+
+***(
+  Why not simply use the module NUMBERS? Because then the scheme would work
+  for that one module only. With NIND it works for any module with a start
+  and a next: another definition of the numbers, or numbers with more
+  operations.
+
+  NIND can not say everything. The rule of induction is only right if all
+  elements come from 0 and s, and no equation expresses that. It is a duty
+  of whoever supplies the view.
+)***
+
+obj NUMBERS is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [assoc comm prec 40] .
+  op _*_ : Nat Nat -> Nat [assoc comm prec 20] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq s M + N = s (M + N) .
+  eq 0 * N = 0 .
+  eq s M * N = M * N + N .
+  op sum : Nat -> Nat .
+  eq sum(0) = 0 .
+  eq sum(s N) = s N + sum(N) .
+end
+
+view NINDV from NIND to NUMBERS is
+  sort Nat to Nat .
+end
+
+*** "0" and "s_" go to the operations with the same name. This view is the
+*** place where we promise that NUMBERS is fit for induction.
+
+*** 2. TERM: one arbitrary number
+
+th TERM[N :: NIND] is
+  op x : -> Nat .
+end
+
+***(
+  In a proof score we wrote "op x : -> Nat ." after each "open". TERM is
+  that line, made into a module. It has a parameter, because what sort Nat
+  is depends on N. This is a dependent parameter as in lesson 16.
+
+  TERM[N] can be used in two ways:
+    - import it:  there is now an arbitrary constant x
+    - as a role:  "give me some number, I will call it x"
+)***
+
+*** 3. TERM as a role
+
+make X is TERM[NINDV] end
+
+show X .
+red x + 0 .
+
+*** The constant is there, and all of NUMBERS with it. Now as a role:
+
+obj AFTER-NEXT[N :: NIND][X :: TERM[N]] is
+  op seen : -> Nat .
+  eq seen = s s x .
+end
+
+view ZERO from TERM[NINDV] to TERM[NINDV] is op x to 0 . end
+view NEXT from TERM[NINDV] to TERM[NINDV] is op x to s x . end
+
+make AT-ZERO is AFTER-NEXT[NINDV][ZERO] end
+red seen .
+
+make AT-NEXT is AFTER-NEXT[NINDV][NEXT] end
+red seen .
+
+***(
+  A view "op x to 0" puts 0 in the place of x. A view "op x to s x" puts
+  s x there: on the left x is the name in the role, on the right it is the
+  arbitrary constant. So substitution, a thing one does to formulas on
+  paper, is here done by the module system.
+)***
+
+*** Try it: AT-THREE, with x to s s s 0.

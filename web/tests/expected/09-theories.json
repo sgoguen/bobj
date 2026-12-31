@@ -1,0 +1,57 @@
+[
+{
+"line": 12,
+"key": "th",
+"out": "==========================================\nth MONOID"
+},
+{
+"line": 32,
+"key": "red",
+"out": "==========================================\nreduce in NAT : 0 + 7\nresult NzNat: 7\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 33,
+"key": "red",
+"out": "==========================================\nreduce in NAT : 1 * 7\nresult NzNat: 7\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 34,
+"key": "red",
+"out": "==========================================\nreduce in NAT : true and false\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 36,
+"key": "obj",
+"out": "==========================================\nobj WORD"
+},
+{
+"line": 43,
+"key": "red",
+"out": "==========================================\nreduce in WORD : a b empty c\nresult Word: a b c\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 50,
+"key": "open",
+"out": "==========================================\nopen MONOID"
+},
+{
+"line": 51,
+"key": "ops",
+"out": "==========================================\nops x y : -> M"
+},
+{
+"line": 52,
+"key": "red",
+"out": "==========================================\nreduce in MONOID : e * x * e * y\nresult M: x * y\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 53,
+"key": "red",
+"out": "==========================================\nreduce in MONOID : x * y == y * x\nresult Bool: false\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 54,
+"key": "close",
+"out": "==========================================\nclose"
+}
+]

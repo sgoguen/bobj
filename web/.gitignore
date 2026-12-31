@@ -1,0 +1,4 @@
+/dist/
+/.work/
+/editor/node_modules/
+__pycache__/

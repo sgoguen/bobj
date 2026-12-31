@@ -1,0 +1,76 @@
+***(
+  42. Behavior and representation
+
+  Lesson 14 ended with two queues that held the same elements, and yet were
+  not equal. Now we have the words for it: they are not equal, but behave
+  alike.
+)***
+
+*** 1. Sets, seen through membership
+
+***(
+  This is one of the original BOBJ examples. The only question one may ask a
+  set is whether a number is in it.
+)***
+
+bth BASICSET is
+  sort Set .
+  pr NAT .
+  op empty : -> Set .
+  op _in_ : Nat Set -> Bool .
+  op add : Nat Set -> Set .
+  vars M N : Nat . var S : Set .
+  eq N in empty = false .
+  eq N in add(M, S) = (N == M) or (N in S) .
+end
+
+red add(1, add(2, empty)) == add(2, add(1, empty)) .
+cred add(M, add(N, S)) == add(N, add(M, S)) .
+cred add(M, add(M, S)) == add(M, S) .
+
+***(
+  As terms the two sets differ: something was put in first. As sets they are
+  the same, and "cred" shows it for all numbers and sets. We did not have to
+  demand it with an equation. It follows from what can be observed.
+)***
+
+*** 2. A small algebra of sets
+
+bth SET is
+  pr BASICSET .
+  op _U_ : Set Set -> Set .                 *** union
+  op _@_ : Set Set -> Set .                 *** intersection
+  op neg : Set -> Set .                     *** all others
+  var N : Nat . vars S1 S2 S3 : Set .
+  eq N in S1 U S2 = (N in S1) or (N in S2) .
+  eq N in S1 @ S2 = (N in S1) and (N in S2) .
+  eq N in neg(S1) = not (N in S1) .
+end
+
+cred S1 U S2 == S2 U S1 .
+cred S1 U (S2 @ S3) == (S1 U S2) @ (S1 U S3) .
+cred neg(S1 U S2) == neg(S1) @ neg(S2) .
+cred neg(neg(S1)) == S1 .
+
+*** And one that is wrong:
+
+cred neg(S1 U S2) == neg(S1) U neg(S2) .
+
+***(
+  Each law about sets became a law about true and false, which reduction
+  settles. Note that neg(empty) is an infinite set. No list of elements could
+  represent it, and nobody asked for one.
+)***
+
+*** 3. What it means for programs
+
+***(
+  An implementation is right when it behaves as the specification says. It
+  need not be equal to it. A set kept in a tree and one kept in a list are
+  different data with the same behavior, and that is all a user can expect.
+  This is what "encapsulation" promises, and hidden sorts turn the promise
+  into something one can calculate with.
+)***
+
+*** Try it: a new operation "remove", and the law
+*** remove(N, add(N, S)) == remove(N, S).

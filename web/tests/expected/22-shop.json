@@ -1,0 +1,102 @@
+[
+{
+"line": 11,
+"key": "th",
+"out": "==========================================\nth KEY"
+},
+{
+"line": 15,
+"key": "th",
+"out": "==========================================\nth TABLE"
+},
+{
+"line": 26,
+"key": "obj",
+"out": "==========================================\nobj LOG"
+},
+{
+"line": 36,
+"key": "view",
+"out": "==========================================\nview AS-LOG"
+},
+{
+"line": 45,
+"key": "obj",
+"out": "==========================================\nobj MAP"
+},
+{
+"line": 62,
+"key": "view",
+"out": "==========================================\nview AS-MAP"
+},
+{
+"line": 71,
+"key": "th",
+"out": "==========================================\nth DISCOUNT"
+},
+{
+"line": 76,
+"key": "obj",
+"out": "==========================================\nobj SHOP"
+},
+{
+"line": 97,
+"key": "make",
+"out": "==========================================\nmake SMALL-SHOP"
+},
+{
+"line": 98,
+"key": "make",
+"out": "==========================================\nmake LARGE-SHOP"
+},
+{
+"line": 100,
+"key": "obj",
+"out": "==========================================\nobj RULES"
+},
+{
+"line": 109,
+"key": "view",
+"out": "==========================================\nview NONE"
+},
+{
+"line": 110,
+"key": "view",
+"out": "==========================================\nview LARGE"
+},
+{
+"line": 112,
+"key": "make",
+"out": "==========================================\nmake MONDAY"
+},
+{
+"line": 113,
+"key": "red",
+"out": "==========================================\nreduce in MONDAY : cost(20, 'tea)\nresult NzNat: 80\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 114,
+"key": "red",
+"out": "==========================================\nreduce in MONDAY : where('cake)\nresult Id: 'window\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 116,
+"key": "make",
+"out": "==========================================\nmake TUESDAY"
+},
+{
+"line": 117,
+"key": "red",
+"out": "==========================================\nreduce in TUESDAY : cost(20, 'tea)\nresult NzNat: 75\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 118,
+"key": "red",
+"out": "==========================================\nreduce in TUESDAY : cost(2, 'cake)\nresult NzNat: 6\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 119,
+"key": "red",
+"out": "==========================================\nreduce in TUESDAY : where('shoe)\nresult Id: 'nowhere\nrewrite time: ms       parse time: ms"
+}
+]

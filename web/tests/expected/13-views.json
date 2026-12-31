@@ -1,0 +1,52 @@
+[
+{
+"line": 11,
+"key": "th",
+"out": "==========================================\nth ORDERED"
+},
+{
+"line": 16,
+"key": "obj",
+"out": "==========================================\nobj SORT"
+},
+{
+"line": 30,
+"key": "view",
+"out": "==========================================\nview UP"
+},
+{
+"line": 35,
+"key": "view",
+"out": "==========================================\nview DOWN"
+},
+{
+"line": 40,
+"key": "red",
+"out": "==========================================\nreduce in SORT[UP] : sort (3 1 4 1 5)\nresult List: 1 1 3 4 5\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 41,
+"key": "red",
+"out": "==========================================\nreduce in SORT[DOWN] : sort (3 1 4 1 5)\nresult List: 5 4 3 1 1\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 54,
+"key": "obj",
+"out": "==========================================\nobj WORDS"
+},
+{
+"line": 65,
+"key": "view",
+"out": "==========================================\nview BY-SIZE"
+},
+{
+"line": 71,
+"key": "red",
+"out": "==========================================\nreduce in SORT[BY-SIZE] : sort (door a sea be)\nresult List: a be sea door\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 80,
+"key": "red",
+"out": "==========================================\nreduce in SORT[] : sort (2 3)\nresult List: 3 2\nrewrite time: ms       parse time: ms"
+}
+]

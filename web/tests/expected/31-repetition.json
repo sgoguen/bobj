@@ -1,0 +1,117 @@
+[
+{
+"line": 8,
+"key": "obj",
+"out": "==========================================\nobj NUMBERS"
+},
+{
+"line": 31,
+"key": "open",
+"out": "==========================================\nopen NUMBERS"
+},
+{
+"line": 32,
+"key": "red",
+"out": "==========================================\nreduce in NUMBERS : sum(0) + sum(0) == 0 * (s 0)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 33,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 34,
+"key": "open",
+"out": "==========================================\nopen NUMBERS"
+},
+{
+"line": 35,
+"key": "op",
+"out": "==========================================\nop x : -> Nat"
+},
+{
+"line": 36,
+"key": "eq",
+"out": "==========================================\neq sum(x) + sum(x) = x * (s x)"
+},
+{
+"line": 37,
+"key": "red",
+"out": "==========================================\nreduce in NUMBERS : sum(s x) + sum(s x) == (s x) * (s (s x))\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 38,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 42,
+"key": "open",
+"out": "==========================================\nopen NUMBERS"
+},
+{
+"line": 43,
+"key": "red",
+"out": "==========================================\nreduce in NUMBERS : odds(0) == 0 * 0\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 44,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 45,
+"key": "open",
+"out": "==========================================\nopen NUMBERS"
+},
+{
+"line": 46,
+"key": "op",
+"out": "==========================================\nop x : -> Nat"
+},
+{
+"line": 47,
+"key": "eq",
+"out": "==========================================\neq odds(x) = x * x"
+},
+{
+"line": 48,
+"key": "red",
+"out": "==========================================\nreduce in NUMBERS : odds(s x) == (s x) * (s x)\nresult Bool: true\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 49,
+"key": "close",
+"out": "==========================================\nclose"
+},
+{
+"line": 80,
+"key": "th",
+"out": "==========================================\nth PIECES"
+},
+{
+"line": 85,
+"key": "th",
+"out": "==========================================\nth CLUMSY"
+},
+{
+"line": 92,
+"key": "obj",
+"out": "==========================================\nobj PIECES-OF-B"
+},
+{
+"line": 100,
+"key": "view",
+"out": "==========================================\nview PB"
+},
+{
+"line": 106,
+"key": "make",
+"out": "==========================================\nmake B-PROOF"
+},
+{
+"line": 107,
+"key": "red",
+"out": "==========================================\nreduce in B-PROOF : proof\nresult Bool: true\nrewrite time: ms       parse time: ms"
+}
+]

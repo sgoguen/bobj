@@ -1,0 +1,37 @@
+[
+{
+"line": 11,
+"key": "bth",
+"out": "==========================================\nbth STREAM"
+},
+{
+"line": 29,
+"key": "bth",
+"out": "==========================================\nbth EXAMPLES"
+},
+{
+"line": 49,
+"key": "red",
+"out": "==========================================\nreduce in EXAMPLES : head (tail (tail (tail blink)))\nresult NzNat: 1\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 50,
+"key": "red",
+"out": "==========================================\nreduce in EXAMPLES : head (tail (tail (tail (from 5))))\nresult NzNat: 8\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 61,
+"key": "bth",
+"out": "==========================================\nbth ZIP"
+},
+{
+"line": 72,
+"key": "red",
+"out": "==========================================\nreduce in ZIP : head (tail (tail (tail zip(from 0, from 10))))\nresult NzNat: 11\nrewrite time: ms       parse time: ms"
+},
+{
+"line": 78,
+"key": "red",
+"out": "==========================================\nreduce in ZIP : zip(zeros, ones) == blink\nresult Bool: false\nrewrite time: ms       parse time: ms"
+}
+]

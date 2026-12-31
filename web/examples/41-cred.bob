@@ -1,0 +1,87 @@
+***(
+  41. Circular coinductive rewriting
+
+  How can one show that two endless things agree everywhere, in finite time?
+  By running in a circle, in a careful way.
+)***
+
+bth STREAM[X :: TRIV] is
+  sort Stream .
+  op head_ : Stream -> Elt [prec 15] .
+  op tail_ : Stream -> Stream [prec 15] .
+  op _&_ : Elt Stream -> Stream .
+  var E : Elt . var S : Stream .
+  eq head (E & S) = E .
+  eq tail (E & S) = S .
+end
+
+bth ZIP is
+  pr STREAM[NAT] .
+  ops zeros ones blink : -> Stream .
+  eq head zeros = 0 .         eq tail zeros = zeros .
+  eq head ones = 1 .          eq tail ones = ones .
+  eq head blink = 0 .         eq head tail blink = 1 .
+  eq tail tail blink = blink .
+  op zip : Stream Stream -> Stream .
+  vars S T : Stream .
+  eq head zip(S, T) = head S .
+  eq tail zip(S, T) = zip(T, tail S) .
+end
+
+*** 1. The idea, by hand
+
+***(
+  To show: zip(zeros, ones) and blink look the same. Look at both.
+
+    head:  0 and 0. Good.
+    tail:  zip(ones, zeros)  and  tail blink. A new pair. Look again.
+      head:  1 and 1. Good.
+      tail:  zip(zeros, ones)  and  blink. We have been here before!
+
+  The pairs go round in a circle, and at no place of the circle was there a
+  difference. So nobody will ever find one.
+)***
+
+*** 2. The same, done by BOBJ
+
+set cred trace on .
+cred zip(zeros, ones) == blink .
+set cred trace off .
+
+***(
+  In the log, "add rule (C1)" records the claim itself. It may be used
+  afterwards, but only once a "tail" or a "head" has been taken off. This is
+  what "circular" means, and why it is not cheating. Then each side is
+  expanded by the observations, until all pairs are equal or known.
+)***
+
+*** 3. For all streams
+
+***( Variables may stand for any stream. Here is a law of zip: )***
+
+bth ODD-EVEN is
+  pr ZIP .
+  ops odd_ even_ : Stream -> Stream [prec 15] .
+  vars S T : Stream .
+  eq head odd S = head S .
+  eq tail odd S = odd tail tail S .
+  eq head even S = head tail S .
+  eq tail even S = even tail tail S .
+end
+
+cred zip(odd S, even S) == S .
+cred odd zip(S, T) == S .
+
+*** 4. When it fails
+
+cred zip(ones, zeros) == blink .
+cred zip(S, T) == zip(T, S) .
+
+***(
+  Both are false, and here a difference can be found at the first element.
+  In general "false" from cred, like "false" from red, means "not shown".
+  Behavioral equality can not be decided by any program, so sometimes cred
+  stops without an answer even though the claim is true.
+)***
+
+*** Try it: even zip(S, T) and T.

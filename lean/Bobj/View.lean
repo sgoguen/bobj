@@ -397,6 +397,7 @@ partial def instanceBy1 (m : ModId) (mods : Array ModId) (nots : Array (Option S
   if levels.isEmpty || mods.size != levels[0]! then
     fail .mod s!"expect {levels[0]?.getD 0} parameters when instantiate {me.name}"
   let paramOf (i : Nat) := me.paraMods[i]!
+  let mut parts := #[]
   for i in [0:mods.size] do
     if !(← isParameterized (paramOf i)) then importModule result mods[i]!
   if let some b := me.bindings then
@@ -415,6 +416,7 @@ partial def instanceBy1 (m : ModId) (mods : Array ModId) (nots : Array (Option S
       newenv := newenv.push (.atom pn, mods[i]!)
       oldenv := oldenv.push (.atom pn, tmp)
     let mut pviews : Array ViewId := #[]
+    modRec fun r => { r with instDepth := r.instDepth + 1 }
     let envs ← IO.mkRef newenv
     for mn in me.protects do
       let (tmp, v) ← getModule mn envs oldenv
@@ -423,6 +425,8 @@ partial def instanceBy1 (m : ModId) (mods : Array ModId) (nots : Array (Option S
       pviews := pviews.push v
       result ← imgModule v result
       importModule result tmp
+      parts := parts.push (mn, v, tmp)
+    modRec fun r => { r with instDepth := r.instDepth - 1 }
   for i in [0:mods.size] do
     let p := paramOf i
     let pn := me.paraNames[i]!
@@ -468,6 +472,9 @@ partial def instanceBy1 (m : ModId) (mods : Array ModId) (nots : Array (Option S
         paraNames := s.paraNames.push me.paraNames[i]!, paraMods := s.paraMods.push pm }
     let rest := levels.extract 1 levels.size |>.map (· - levels[0]!)
     modMod result fun s => { s with levels := some rest }
+  if ← recording then
+    modRec fun r => if r.quiet > 0 then r else
+      { r with insts := r.insts.push { depth := r.instDepth, generic := m, result, names := me.paraNames, args := mods, parts } }
   return result
 
 /-- Evaluate a module name in changed bindings; also gives the view from the
@@ -581,7 +588,9 @@ partial def getInstance (main : MName) (args : List MArg) (newenv : IO.Ref Bindi
     newViews := newViews.push nv
   let none' := Array.replicate args.length none
   let newR ← instanceBy newM newMods none' map false
+  modRec fun r => { r with quiet := r.quiet + 1 }
   let oldR ← instanceBy oldM oldMods none' map false
+  modRec fun r => { r with quiet := r.quiet - 1 }
   let r ← newView "" oldR newR
   for v in views do
     let d ← getView v

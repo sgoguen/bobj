@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn BOBJ live</title>
+<meta name="description" content="A live editor and course for BOBJ: equations as programs, views, higher-order modules, proof scores, induction as a module, and coinduction. Runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123a3c'/%3E%3Cpath d='M6 12h20M6 20h20' stroke='%23f4c95d' stroke-width='3.4'/%3E%3C/svg%3E">
+<script>try{const t=localStorage.getItem("bobj:theme");if(t)document.documentElement.style.colorScheme=t}catch{}</script>
+<style>
+:root{color-scheme:light dark;--bar:#123a3c;--bg:light-dark(#fff,#0d1718);--side:light-dark(#f2f7f6,#132021);--ink:light-dark(#152c2d,#e0ecea);--prose:light-dark(#48605f,#a9bfbc);--mute:light-dark(#56706e,#93aba8);--line:light-dark(#d3e0de,#2b4041);--hot:light-dark(#96470a,#f4c95d);--ok:light-dark(#3b4fa8,#a8b8ff);--bad:light-dark(#b3261e,#ff8a80);--warn:light-dark(#7d5200,#ffc266);--lit:light-dark(#8a4b00,#f2b48a);--sel:light-dark(#dcebe8,#22393a);--kw:light-dark(#0a6a6e,#74d3d2);--mono:ui-monospace,"SF Mono",Menlo,"Cascadia Mono",Consolas,"DejaVu Sans Mono",monospace;--sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans);display:flex;flex-direction:column;overflow:hidden}
+button,select{font:500 15px var(--sans)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--bar);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 16px}
+h1{font:700 22px/1 var(--sans);margin:0 4px 0 0}
+header select,header button{min-height:44px;border-radius:6px;border:1px solid #4d7a7b;background:#1d5153;color:#fff;padding:0 12px}
+header button:hover{background:#28686a}
+#pick{flex:0 1 420px;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;font-size:16px}
+#pick span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#theme{width:44px;padding:0;display:grid;place-items:center}
+#next{background:#f4c95d;border-color:#f4c95d;color:#152c2d}#next:hover{background:#ffdb82}
+#state{margin-left:auto;font-size:15px;display:flex;align-items:center;gap:10px}
+#stop{background:#c2331f;border-color:#c2331f}
+main{flex:1;display:grid;grid-template-columns:minmax(0,var(--w,56%)) 9px minmax(0,1fr);min-height:0}
+#ed{min-height:0;overflow:hidden}
+#grip{cursor:col-resize;background:var(--side);border-inline:1px solid var(--line);touch-action:none}
+#grip:hover,#grip:focus-visible{background:var(--sel)}
+#info{overflow:auto;background:var(--side);padding:14px 16px 40px}
+#info h2{font:700 15px var(--sans);margin:0 0 8px;color:var(--mute);display:flex;justify-content:space-between;gap:12px}
+#info h2 span,#info h3 span{font-weight:400;color:var(--mute)}
+#info h3{font:700 15px var(--sans);margin:18px 0 6px;display:flex;justify-content:space-between;gap:12px}
+#here{min-height:120px;margin-bottom:26px}
+#here .big{font:500 20px/1.4 var(--mono);color:var(--hot);overflow-wrap:anywhere;margin:2px 0;white-space:pre-wrap}
+#here .in{font:400 14px/1.5 var(--mono);overflow-wrap:anywhere;margin:0 0 4px;color:var(--prose)}
+.meta{color:var(--mute);font-size:15px;margin:6px 0 10px}
+#here .long{font-size:15px}
+.bad{color:var(--bad)}.warn{color:var(--warn)}
+.msg{white-space:pre-wrap;font:400 15px/1.5 var(--mono);overflow-wrap:anywhere;margin:0 0 8px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:n}
+.steps li{counter-increment:n;display:grid;grid-template-columns:2.6em minmax(0,1fr);padding:7px 0;border-top:1px solid var(--line);font:400 14px/1.5 var(--mono);overflow-wrap:anywhere}
+.steps li::before{content:counter(n);color:var(--mute)}
+.steps .eq,.steps .sb{color:var(--mute);display:block;font-size:13px}
+.steps b{font-weight:500;color:var(--hot)}
+.src{font:inherit;color:inherit;background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.src:hover{color:var(--hot)}
+summary{cursor:pointer;color:var(--mute);font:400 14px/1.5 var(--sans);min-height:28px;padding:3px 0}
+code{font-family:var(--mono);font-size:.94em;color:var(--ink);overflow-wrap:anywhere}
+.steps .steps{margin:2px 0 4px;border-left:2px solid var(--line);padding-left:8px}
+.steps .rule{color:var(--kw)}
+.eqs,.args{list-style:none;margin:0;padding:0}
+.eqs li,.args li{border-top:1px solid var(--line);padding:6px 0;overflow-wrap:anywhere}
+.eqs .t{font:400 14px/1.5 var(--mono);display:block}.eq{color:var(--mute);font-size:13px}
+.arg{margin:0;font:400 14px/1.5 var(--mono)}.arg b,.maps b,.arg .eq{font-weight:600}.arg b:last-of-type{color:var(--mute)}
+.maps{font:400 14px/1.5 var(--mono);padding:2px 0 2px 1.4em}.maps b{color:var(--mute)}.maps .eq,.arg .eq{font-family:var(--sans);font-weight:400}
+.open{border:1px dashed var(--hot);border-radius:6px;padding:7px 10px;font-size:14px;margin:8px 0}
+.wide{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font:400 14px/1.45 var(--mono)}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere;min-width:5.5em}
+tr:first-child td,tr>th[scope=row]{border-left:0;min-width:0}tr:first-child td{border-top:0}
+th[scope=col]{background:var(--sel);color:var(--ink);font-weight:700;font-size:16px}th[scope=col] span{display:block;font:400 13px/1.4 var(--mono);color:var(--hot)}
+td{color:var(--hot);background:var(--bg)}td i{color:var(--mute);font-style:normal}
+dl{margin:0;display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:5px 10px;font-size:14px}
+dt{color:var(--mute)}dd{margin:0;font-family:var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+dd div{padding-left:1.6em;text-indent:-1.6em}
+dd i{font-style:normal;color:var(--mute)}
+#all button{display:grid;grid-template-columns:2.8em minmax(0,1fr);width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:inherit;padding:8px 0;min-height:40px;cursor:pointer;font:400 14px/1.45 var(--mono);overflow-wrap:anywhere;white-space:pre-wrap}
+#all button.head{font:700 15px var(--sans);grid-template-columns:0 1fr;margin-top:14px;border:0;color:var(--ink)}
+#all button.bad{color:var(--bad)}#all button.warn{color:var(--warn)}
+#all button:hover,#all button[aria-current=true]{background:var(--sel)}
+#all .ln{color:var(--mute);padding-left:4px}
+#all em{font-style:normal;color:var(--hot);font-weight:500}
+#about{color:var(--mute);font-size:14px;margin-top:26px}#about a{color:inherit}
+dialog{border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0;width:min(1080px,calc(100vw - 24px));max-height:min(86vh,900px);overflow:auto}
+dialog::backdrop{background:#0008}
+#lessons{padding:18px 22px 24px}
+#lessons .top{display:flex;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;background:var(--bg);padding:4px 0 10px}
+#lessons h2{font:700 20px var(--sans);margin:0}
+#lessons .top button{min-height:44px;min-width:44px;border:1px solid var(--line);border-radius:6px;background:var(--side);color:var(--ink);cursor:pointer;padding:0 14px}
+#parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px 28px}
+#parts h3{font:700 16px var(--sans);margin:0;color:var(--kw)}
+#parts p{margin:2px 0 6px;font-size:14px;color:var(--mute)}
+#parts a{display:block;padding:6px 8px;margin:0 -8px;border-radius:5px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+#parts a:hover{background:var(--side)}#parts a[aria-current]{background:var(--sel);font-weight:600}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,52fr) minmax(0,48fr)}#grip{display:none}#info{border-top:1px solid var(--line)}h1,#copy,#new,#prev{display:none}header{padding:8px;gap:8px}#pick{flex:1 1 150px}#state{margin-left:0;flex:0 0 auto}#status{font-size:13px;line-height:1.25;max-width:70px}#lessons{padding:12px 16px 20px}}
+.cm-editor{height:100%;background:var(--bg);color:var(--ink);font-size:15px}
+.cm-editor.cm-focused{outline:none}
+.cm-scroller{font-family:var(--mono)!important;line-height:1.6!important}
+.cm-gutters{background:var(--bg)!important;color:var(--mute)!important;border:0!important}
+.cm-activeLine,.cm-activeLineGutter{background:light-dark(#123a3c0a,#ffffff0a)!important}
+.cm-cursor{border-left-color:var(--ink)!important;border-left-width:2px!important}
+.cm-selectionBackground{background:var(--sel)!important}
+.cm-ghost{color:var(--hot);padding-left:1.6em;font-size:.94em;font-weight:500}
+.cm-ghost.err{color:var(--bad)}.cm-ghost.wrn{color:var(--warn)}
+.cm-pending{box-shadow:inset 4px 0 0 var(--warn)}
+.cm-lit{background:var(--sel)}
+.cm-tooltip{background:var(--bg)!important;color:var(--ink)!important;border:1px solid var(--line)!important;font-size:14px}
+.cm-tooltip-autocomplete li[aria-selected]{background:var(--sel)!important;color:var(--ink)!important}
+.cm-diagnosticText{white-space:pre-wrap;font-family:var(--mono)}
+.cm-panels{background:var(--side)!important;color:var(--ink)!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>BOBJ</h1>
+  <button id="pick" aria-haspopup="dialog"><span id="title">Lessons</span><span aria-hidden="true">▾</span></button>
+  <button id="prev" hidden>Back</button>
+  <button id="next" hidden>Next</button>
+  <button id="new">New</button>
+  <button id="reset" hidden>Restore original</button>
+  <button id="copy">Copy link</button>
+  <button id="theme" aria-label="Switch between light and dark" title="Light or dark"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  <div id="state"><span id="status" role="status">Loading…</span><button id="stop" hidden>Stop</button></div>
+</header>
+<main>
+  <div id="ed"></div>
+  <div id="grip" role="separator" aria-orientation="vertical" aria-label="Resize panes" tabindex="0"></div>
+  <aside id="info" aria-label="Live output">
+    <section id="here"><h2>At the cursor</h2><p class="meta">Loading…</p></section>
+    <section id="all"></section>
+    <p id="about">Runs BOBJ, rewritten in Lean 4 in <a href="https://github.com/sgoguen/bobj">sgoguen/bobj</a>, in your browser. Lean is the programming language here: it has not verified the proofs you see. What you type stays on this device. BOBJ itself is by Joseph Goguen and Kai Lin at the University of California, San Diego.</p>
+  </aside>
+</main>
+<dialog id="browse" aria-labelledby="browse-title"><div id="lessons"><div class="top"><h2 id="browse-title">Lessons</h2><button id="shut">Close</button></div><div id="parts"></div></div></dialog>
+<script src="vendor/codemirror.js"></script>
+<script src="output.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

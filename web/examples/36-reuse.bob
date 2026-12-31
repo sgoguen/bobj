@@ -1,0 +1,148 @@
+***(
+  36. Using the scheme again, and again
+
+  A proof is worth something once. An abstraction is worth something each
+  time it is used. Here is the scheme again, and a handful of theorems that
+  cost a view each.
+)***
+
+th NIND is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+end
+
+th TERM[N :: NIND] is
+  op x : -> Nat .
+end
+
+th GOAL[N :: NIND][X :: TERM[N]] is
+  ops l r : -> Nat .
+end
+
+th SCHEME[N :: NIND, G :: GOAL[N]] is
+  pr TERM[N] .
+  pr B is G[view to TERM[N] is op x to 0 . end] .
+  pr H is G[view to TERM[N] is op x to x . end] .
+  pr C is G[view to TERM[N] is op x to s x . end] .
+  let base = l.B == r.B .
+  eq l.H = r.H .
+  let step = l.C == r.C .
+  let proof = base and step .
+end
+
+*** 1. The odd numbers
+
+obj NUMBERS is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [assoc comm prec 40] .
+  op _*_ : Nat Nat -> Nat [assoc comm prec 20] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq s M + N = s (M + N) .
+  eq 0 * N = 0 .
+  eq s M * N = M * N + N .
+  op sum : Nat -> Nat .
+  eq sum(0) = 0 .
+  eq sum(s N) = s N + sum(N) .
+  op odds : Nat -> Nat .
+  eq odds(0) = 0 .
+  eq odds(s N) = s (N + N) + odds(N) .
+end
+
+view NINDV from NIND to NUMBERS is
+  sort Nat to Nat .
+end
+
+view ODDV from GOAL[NINDV] to GOAL[NINDV] is
+  op l to odds(x) .
+  op r to x * x .
+end
+
+make ODD-PROOF is SCHEME[NINDV, ODDV] end
+red proof .
+
+***(
+  Compare with theorem B in lesson 31. SCHEME and NINDV did not change. Only
+  the two sides of the claim are new.
+)***
+
+*** 2. Other numbers
+
+***(
+  Lessons 26 to 28 were about PEANO, where + has no axioms. That is another
+  module, and it plays the role NIND too. "y" is for claims with a second
+  unknown.
+)***
+
+obj PEANO is
+  sort Nat .
+  op 0 : -> Nat .
+  op s_ : Nat -> Nat [prec 10] .
+  op _+_ : Nat Nat -> Nat [prec 30] .
+  vars M N : Nat .
+  eq 0 + N = N .
+  eq (s M) + N = s (M + N) .
+end
+
+obj PEANO-Y is
+  pr PEANO .
+  ops y z : -> Nat .
+end
+
+view PY from NIND to PEANO-Y is sort Nat to Nat . end
+
+view ZEROV from GOAL[PY] to GOAL[PY] is
+  op l to x + 0 .
+  op r to 0 + x .                         *** which is x
+end
+make ZERO-PROOF is SCHEME[PY, ZEROV] end
+red proof .
+
+view NEXTV from GOAL[PY] to GOAL[PY] is
+  op l to x + s y .
+  op r to s (x + y) .
+end
+make NEXT-PROOF is SCHEME[PY, NEXTV] end
+red proof .
+
+view ASSOCV from GOAL[PY] to GOAL[PY] is
+  op l to x + (y + z) .
+  op r to ((x + y) + z) .
+end
+make ASSOC-PROOF is SCHEME[PY, ASSOCV] end
+red proof .
+
+***(
+  Each view is one theorem. The constants y and z are arbitrary, since no
+  equation mentions them (lesson 24).
+)***
+
+*** 3. A theorem that needs the others
+
+***( Commutativity needs the first two as lemmas, as in lesson 28. )***
+
+obj PEANO-LEMMAS is
+  pr PEANO-Y .
+  vars M N : Nat .
+  [zero] eq M + 0 = M .                   *** ZERO-PROOF
+  [next] eq M + s N = s (M + N) .         *** NEXT-PROOF
+end
+
+view PL from NIND to PEANO-LEMMAS is sort Nat to Nat . end
+
+view COMMV from GOAL[PL] to GOAL[PL] is
+  op l to x + y .
+  op r to y + x .
+end
+make COMM-PROOF is SCHEME[PL, COMMV] end
+red proof .
+
+***(
+  The step from "proved" to "added as an equation" is still ours. BOBJ does
+  not connect ZERO-PROOF with the equation [zero].
+)***
+
+*** Try it: (x + y) + 0 = x + y. Is induction needed at all?

@@ -404,7 +404,74 @@ where
 
 /-! ## Matching and reduction -/
 
-def maxDepth : Nat := 4000
+/-! ### Recording rewrites for the browser version -/
+
+private def short (s : String) : String := if s.length > 1500 then s.take 1500 ++ " ..." else s
+
+/-- Begin a rewrite of `t`; the result names it. -/
+def recOpen (kind : String) (t : TermId) : M (Option Nat) := do
+  let r ← (← read).recd.get
+  if !r.on then return none
+  let i := r.nodes.size
+  if r.full then return some r.limit
+  if i ≥ r.limit then
+    modRec fun r => { r with full := true }
+    return some r.limit
+  let term ← strT t
+  modRec fun r => { r with nodes := r.nodes.push { depth := r.depth, kind, term := short term }, depth := r.depth + 1 }
+  return some i
+
+private def recSet (i : Option Nat) (f : RecNode → RecNode) : M Unit := do
+  if let some i := i then modRec fun r => { r with nodes := r.nodes.modify i f }
+
+/-- It is finished, with this result. -/
+def recClose (i : Option Nat) (t : TermId) : M Unit := do
+  let some k := i | return
+  let r ← (← read).recd.get
+  let some n := r.nodes[k]? | return
+  let s ← strT t
+  modRec fun r => { r with nodes := r.nodes.modify k ({ · with result := short s }), depth := n.depth, closed := i }
+
+/-- It did not take place after all. -/
+def recDrop (i : Option Nat) : M Unit := do
+  let some k := i | return
+  modRec fun r => match r.nodes[k]? with
+    | some n => { r with nodes := r.nodes.extract 0 k, depth := n.depth, full := false }
+    | none => r
+
+def recRule (i : Option Nat) (e : Equation) (h : Subst) : M Unit := do
+  if i.isNone then return
+  let text ← eqnStr e
+  let binds ← h.mapM fun (v, t) => return (v.name, short (← strT t))
+  recSet i fun n => { n with eqn := some e, eqnText := text, binds }
+
+def recRight (i : Option Nat) (t : TermId) : M Unit := do
+  if i.isNone then return
+  let s ← strT t
+  recSet i fun n => { n with right := short s }
+
+/-- Note what the whole expression has become. -/
+def recWhole (t : TermId) : M Unit := do
+  let r ← (← read).recd.get
+  if !r.on then return
+  let some k := r.closed | return
+  if (r.nodes[k]?.map (·.depth)) != some r.depth then return
+  let s ← strT t
+  modRec fun r => { r with nodes := r.nodes.modify k ({ · with whole := short s }), closed := none }
+
+/-- A step without inner steps, if it changes anything. -/
+def recBuiltin (kind : String) (t r : TermId) : M Unit := do
+  if !(← recording) then return
+  if (← strT t) != (← strT r) then
+    let i ← recOpen kind t
+    recClose i r
+    recWhole r
+
+def countRewrite : M Unit := do
+  modSt fun s => { s with rewrites := s.rewrites + 1 }
+  let s ← getSt
+  if s.fuel > 0 && s.rewrites > s.fuel then
+    fail .overflow s!"stopped after {s.fuel} rewrites, there might be an infinite reduction."
 
 mutual
 
@@ -707,7 +774,7 @@ partial def Engine.partA (g : Engine) (t p : TermId) : M (Option PartMatch) := d
 partial def Engine.reduce (g : Engine) (t : TermId) : M TermId := do
   let s := g.s
   let n := (← getSt).depth
-  if n > maxDepth then
+  if n > (← getSt).maxDepth then
     fail .overflow "stack overflow, there might have an infinite reduction."
   modSt fun x => { x with depth := n + 1 }
   let idx ← strT t
@@ -718,6 +785,7 @@ partial def Engine.reduce (g : Engine) (t : TermId) : M TermId := do
     if a == b || s.lessSort a b || s.lessSort b a then
       modT c fun d => { d with parent := none }
       r := c
+      recBuiltin "seen" t c
   let next (r : TermId) : M (Option Redex) := do
     match ← g.redex r 0 with
     | some x => return some x
@@ -725,15 +793,20 @@ partial def Engine.reduce (g : Engine) (t : TermId) : M TermId := do
   let mut x ← next r
   let changed := x.isSome
   if x.isNone then
-    r ← simplify s r
+    let y ← simplify s r
+    recBuiltin "builtin" r y
+    r := y
     x ← next r
   repeat
     let some rx := x | break
     r ← g.step r rx
     g.resort r
+    recWhole r
     x ← next r
     if x.isNone then
-      r ← simplify s r
+      let y ← simplify s r
+      recBuiltin "builtin" r y
+      r := y
       x ← next r
   if changed then
     let c ← read
@@ -822,18 +895,21 @@ partial def Engine.redex (g : Engine) (t : TermId) (pos : Nat) : M (Option Redex
   if d.nocheck || d.nogcheck then return none
   let .op o := d.head | return none
   let ks ← subsOf d
-  let new (r : TermId) : M (Option Redex) := return some { point := t, term := r, pos }
+  let mark ← if o.key == keyMetaEq || o.key == keyMetaNeq then recOpen "compare" t else pure none
+  let new (r : TermId) : M (Option Redex) := do
+    recClose mark r
+    return some { point := t, term := r, pos }
   if o.key == keyMetaEq then
     let a ← g.reduce (← g.localCopy ks[0]!)
     let b ← g.reduce (← g.localCopy ks[1]!)
     if ← eqS s a b then return ← new (← boolConst s true)
     let st ← getSt
     if st.turnoff2Eq then
-      if (← isGround a) && (← isGround b) then return none
+      if (← isGround a) && (← isGround b) then recDrop mark; return none
       if (← getT a).sort == boolSort then
-        if st.turnoff3Eq then return none
+        if st.turnoff3Eq then recDrop mark; return none
         return ← new (← boolConst s false)
-      if (← eqT a ks[0]!) && (← eqT b ks[1]!) then return none
+      if (← eqT a ks[0]!) && (← eqT b ks[1]!) then recDrop mark; return none
       return ← new (← mkT s o #[a, b])
     return ← new (← boolConst s false)
   if o.key == keyMetaNeq then
@@ -842,6 +918,7 @@ partial def Engine.redex (g : Engine) (t : TermId) (pos : Nat) : M (Option Redex
     if ← eqT a b then return ← new (← boolConst s false)
     if !(← getSt).turnoff2Eq || ((← isGround a) && (← isGround b)) then
       return ← new (← boolConst s true)
+    recDrop mark
     return none
   if o.key == keyIdEq then return ← new (← boolConst s (← eqT ks[0]! ks[1]!))
   if o.key == keyIdNeq then return ← new (← boolConst s (!(← eqT ks[0]! ks[1]!)))
@@ -893,8 +970,10 @@ partial def Engine.holds (g : Engine) (c : Option TermId) (h : Subst) (copy : Bo
 partial def Engine.tryRule (g : Engine) (e : Equation) (t : TermId) (pos : Nat) : M (Option Redex) := do
   let s := g.s
   let some h ← g.getMatch t e.left | return none
-  if !(← g.holds e.cond h true) then return none
-  let some right ← tryOpt (substT s h e.right) | return none
+  let mark ← recOpen "eq" t
+  recRule mark e h
+  if !(← g.holds e.cond h true) then recDrop mark; return none
+  let some right ← tryOpt (substT s h e.right) | recDrop mark; return none
   let rd ← getT right
   let mut right := right
   if let .op o := rd.head then
@@ -916,6 +995,7 @@ partial def Engine.tryRule (g : Engine) (e : Equation) (t : TermId) (pos : Nat) 
       g.say ["warning: non-termination corrected", s!"rewrite target: {input}", ← use,
              s!"result: {rs}", s!"take {rs} as normal form", line]
     modSt fun s => { s with nonterm := true }
+    recDrop mark
     return none
   let steps := (← read).steps
   if let some (_, x) := (← steps.get).find? (·.1 == rs) then
@@ -925,6 +1005,7 @@ partial def Engine.tryRule (g : Engine) (e : Equation) (t : TermId) (pos : Nat) 
         g.say ["warning: non-termination corrected", s!"rewrite target: {input}", ← use, s!"result: {rs}",
                s!"{rs} is already rewritten to {input}, take {input} as normal form", line]
       modSt fun s => { s with nonterm := true }
+      recDrop mark
       return none
   if tr then g.say [s!"rewrite target: {input}", ← use, s!"result: {rs}", line]
   steps.modify fun m =>
@@ -933,7 +1014,10 @@ partial def Engine.tryRule (g : Engine) (e : Equation) (t : TermId) (pos : Nat) 
     | some i => m.set! i (input, rs)
     | none => m.push (input, rs)
   let so := (← getT right).sort
+  countRewrite
+  recRight mark right
   let r ← g.reduce right
+  recClose mark r
   if s.lessSort so (← getT r).sort then modT r fun d => { d with sort := so }
   return some { point := t, term := r, pos }
 
@@ -956,36 +1040,48 @@ partial def Engine.special (g : Engine) (t : TermId) (pos : Nat) : M (Option Red
     match rd.head with
     | .op p => return (← tryOpt (mkShared (some s) p rd.subs)).getD r
     | _ => return r
+  let finish (mark : Option Nat) (r : TermId) : M (Option Redex) := do
+    countRewrite
+    recRight mark r
+    let r ← g.reduce r
+    recClose mark r
+    return some { point := t, term := r, pos }
   if a.comm && a.assoc then
     for e in g.rulesFor o.name do
       let some m ← g.partAC t e.left | continue
       let rest ← if m.rest.isEmpty then pure none else some <$> foldOp s o m.rest.toList none
-      if !(← g.holds e.cond m.subst false) then continue
+      let mark ← recOpen "eq" t
+      recRule mark e m.subst
+      if !(← g.holds e.cond m.subst false) then recDrop mark; continue
       let mut r ← rebuild (← substT s m.subst e.right)
       if (← getT r).op?.isSome then
         if let some x := rest then
           let sid ← newSubs #[r, x]
           r ← match ← minimumTerm s o sid with
             | some y => pure y
-            | none => return none
-      if ← eqT r t then continue
-      return some { point := t, term := ← g.reduce r, pos }
+            | none => recDrop mark; return none
+      if ← eqT r t then recDrop mark; continue
+      return ← finish mark r
   else if a.comm then
     for e in g.rulesFor o.name do
       let some h ← g.swapped t e.left | continue
-      if !(← g.holds e.cond h false) then continue
+      let mark ← recOpen "eq" t
+      recRule mark e h
+      if !(← g.holds e.cond h false) then recDrop mark; continue
       let r ← rebuild (← substT s h e.right)
-      return some { point := t, term := ← g.reduce r, pos }
+      return ← finish mark r
   else if a.assoc then
     for e in g.rulesFor o.name do
       let some m ← g.partA t e.left | continue
-      if !(← g.holds e.cond m.subst false) then continue
+      let mark ← recOpen "eq" t
+      recRule mark e m.subst
+      if !(← g.holds e.cond m.subst false) then recDrop mark; continue
       let r ← substT s m.subst e.right
-      if ← eqT r t then continue
+      if ← eqT r t then recDrop mark; continue
       let mut r := some (← rebuild r)
       if let some b := m.before then r ← joinPiece s o (some b) r
       if let some b := m.after then r ← joinPiece s o r (some b)
-      return some { point := t, term := ← g.reduce (← need r), pos }
+      return ← finish mark (← need r)
   for i in [0:ks.size] do
     if !(← getT ks[i]!).isVar then
       if let some r ← g.special ks[i]! i then return some r

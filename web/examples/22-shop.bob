@@ -1,0 +1,143 @@
+***(
+  22. A practical example: a shop
+
+  Everything of part III in one program, with no theorem in sight. A shop
+  keeps prices and stock. Both are tables, and the kind of table should be
+  easy to exchange. The discount should be easy to exchange too.
+)***
+
+*** 1. Tables
+
+th KEY is
+  sort Key .
+end
+
+th TABLE[K :: KEY, V :: TRIV] is
+  sort Table .
+  op new : -> Table .
+  op put : Key Elt Table -> Table .
+  op get : Key Table Elt -> Elt .          *** the last one: if not found
+end
+
+*** 2. Two kinds of tables
+
+***( The first keeps everything that was ever put in, newest first. )***
+
+obj LOG[K :: KEY, V :: TRIV] is
+  sort Log .
+  op blank : -> Log .
+  op _:=_;_ : Key Elt Log -> Log .
+  op find : Key Log Elt -> Elt .
+  vars K1 K2 : Key . vars A B : Elt . var L : Log .
+  eq find(K1, blank, B) = B .
+  eq find(K1, K2 := A ; L, B) = if K1 == K2 then A else find(K1, L, B) fi .
+end
+
+view AS-LOG from TABLE to LOG is
+  sort Table to Log .
+  op new to blank .
+  op put to _:=_;_ .
+  op get to find .
+end
+
+***( The second is a set of entries, with one entry for each key. )***
+
+obj MAP[K :: KEY, V :: TRIV] is
+  sort Map .
+  op none : -> Map .
+  op _|->_ : Key Elt -> Map [prec 20] .
+  op __ : Map Map -> Map [assoc comm id: none prec 30] .
+  op set : Key Elt Map -> Map .
+  op look : Key Map Elt -> Elt .
+  op has : Key Map -> Bool .
+  vars K1 K2 : Key . vars A B : Elt . var M : Map .
+  eq has(K1, none) = false .
+  eq has(K1, (K2 |-> A) M) = K1 == K2 or has(K1, M) .
+  cq set(K1, A, M) = (K1 |-> A) M if not has(K1, M) .
+  eq set(K1, A, (K1 |-> B) M) = (K1 |-> A) M .
+  eq look(K1, (K1 |-> A) M, B) = A .
+  cq look(K1, M, B) = B if not has(K1, M) .
+end
+
+view AS-MAP from TABLE to MAP is
+  sort Table to Map .
+  op new to none .
+  op put to set .
+  op get to look .
+end
+
+*** 3. The shop
+
+th DISCOUNT is
+  pr NAT .
+  op reduced : Nat Nat -> Nat .           *** quantity, amount
+end
+
+obj SHOP[T :: TABLE][D :: DISCOUNT] is
+  pr PRICES is T[QID, NAT] .
+  pr PLACES is T[QID, QID] .
+  op prices : -> Table.PRICES .
+  op places : -> Table.PLACES .
+  eq prices = put('tea, 4, put('cake, 3, put('tea, 5, new.PRICES))) .
+  eq places = put('tea, 'left, put('cake, 'window, new.PLACES)) .
+  op cost : Nat Id -> Nat .
+  op where : Id -> Id .
+  var N : Nat . var I : Id .
+  eq cost(N, I) = reduced(N, N * get(I, prices, 0)) .
+  eq where(I) = get(I, places, 'nowhere) .
+end
+
+***(
+  T is one argument, used at two pairs of types. D waits in a second group,
+  so that a shop can be set up before its discount is decided.
+)***
+
+*** 4. Setting it up
+
+make SMALL-SHOP is SHOP[AS-LOG] end
+make LARGE-SHOP is SHOP[AS-MAP] end
+
+obj RULES is
+  pr NAT .
+  ops none large : Nat Nat -> Nat .
+  vars N A : Nat .
+  eq none(N, A) = A .
+  cq large(N, A) = A if N < 10 .
+  cq large(N, A) = p p p p p A if 9 < N .   *** five less
+end
+
+view NONE from DISCOUNT to RULES is op reduced to none . end
+view LARGE from DISCOUNT to RULES is op reduced to large . end
+
+make MONDAY is SMALL-SHOP[NONE] end
+red cost(20, 'tea) .
+red where('cake) .
+
+make TUESDAY is LARGE-SHOP[LARGE] end
+red cost(20, 'tea) .
+red cost(2, 'cake) .
+red where('shoe) .
+
+***(
+  Four programs from two choices, without a change to SHOP. To check that
+  the two tables really agree, one can ask the same question of both, as
+  above. To show that they always agree takes a proof, and proofs are what
+  comes next.
+)***
+
+*** 5. How far does the comparison go?
+
+***(
+  OCaml         a functor whose argument is a functor. Close, but its
+                signatures state types and no laws. Also, a BOBJ view can map
+                an operation to an expression; OCaml needs a new module.
+  Haskell       a type class over a type constructor. There is only one
+                instance per type, and the compiler picks it.
+  Java, C#      an interface with generics can not say "for any key and
+                element, a table of them" as a parameter of a class.
+  A dictionary  one can pass a record of functions at run time in any
+  of functions  language. BOBJ puts the parts together before running.
+)***
+
+*** Try it: a third table that forgets nothing and answers with the oldest
+*** entry. Which answer changes?

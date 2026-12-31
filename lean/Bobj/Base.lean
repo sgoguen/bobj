@@ -203,7 +203,7 @@ def Env.initial (e : Env) (m : MName) : Bool :=
   | some (_, t) => t == 0
   | none => false
 
-def keepKind (s : Srt) : SKind := if s.isHidden then .hidden else .plain
+def keepKind (s : Srt) : SKind := s.kind
 
 def annotate (s : Srt) (n : String) (env : Env) : Srt :=
   if s.sys || env.initial s.mod || s.mod.isAnnot || s.isInitial then s
@@ -328,6 +328,9 @@ structure Equation where
   cond : Option TermId := none
   info : String := ""
   name : Option String := none
+  /-- the module and the line where it was written, for the browser version -/
+  home : String := ""
+  line : Nat := 0
   deriving Inhabited
 
 inductive Head | var (v : Var) | op (o : Op)
@@ -438,6 +441,62 @@ structure Statics where
   depth : Nat := 0
   /-- a rewrite was undone to end a loop -/
   nonterm : Bool := false
+  /-- how deep reductions may be nested -/
+  maxDepth : Nat := 4000
+  /-- how many rewrites one command may do; 0 for no limit -/
+  fuel : Nat := 0
+  rewrites : Nat := 0
+  deriving Inhabited
+
+/-! ### What the browser version records
+
+Nothing is recorded, and the results are the same, unless `on` is set. -/
+
+/-- One rewrite. What was done on the way to its result follows it, one
+level deeper. -/
+structure RecNode where
+  depth : Nat
+  /-- `eq`: an equation; `compare`: `==` and `=/=`; `builtin`; `seen`: a result
+  from earlier in the same command -/
+  kind : String
+  term : String
+  eqn : Option Equation := none
+  eqnText : String := ""
+  binds : Array (String × String) := #[]
+  /-- the right side with the bindings -/
+  right : String := ""
+  result : String := ""
+  /-- the expression around it afterwards -/
+  whole : String := ""
+  deriving Inhabited
+
+/-- One instantiation of a parameterized module. -/
+structure RecInst where
+  depth : Nat
+  generic : ModId
+  result : ModId
+  names : Array String
+  args : Array ModId
+  /-- the modules that it imports: how the name was written, the view from the
+  general to the special one, the result -/
+  parts : Array (MName × ViewId × ModId)
+  deriving Inhabited
+
+structure Recorder where
+  on : Bool := false
+  depth : Nat := 0
+  limit : Nat := 400
+  full : Bool := false
+  nodes : Array RecNode := #[]
+  /-- the rewrite that was finished last -/
+  closed : Option Nat := none
+  instDepth : Nat := 0
+  quiet : Nat := 0
+  insts : Array RecInst := #[]
+  /-- how much of a view was written down: sorts, operations, terms -/
+  given : Array (ViewId × Nat × Nat × Nat) := #[]
+  /-- the trace of `cred` -/
+  log : String := ""
   deriving Inhabited
 
 structure Ctx where
@@ -458,6 +517,7 @@ structure Ctx where
   cacheSize : IO.Ref Nat
   /-- the last rewrite steps as texts, to notice `a → b → a` -/
   steps : IO.Ref (Array (String × String))
+  recd : IO.Ref Recorder
 
 abbrev M := ReaderT Ctx (EIO Err)
 
@@ -471,10 +531,12 @@ def Ctx.new : IO Ctx := do
            pools := ← IO.mkRef #[], st := ← IO.mkRef {}, builtin := ← IO.mkRef {}
            pool := ← IO.mkRef #[]
            out := ← IO.mkRef "", cache := ← IO.mkRef {}, cacheSize := ← IO.mkRef 0
-           steps := ← IO.mkRef #[] }
+           steps := ← IO.mkRef #[], recd := ← IO.mkRef {} }
 
 @[inline] def modSt (f : Statics → Statics) : M Unit := do (← read).st.modify f
 @[inline] def getSt : M Statics := do (← read).st.get
+@[inline] def modRec (f : Recorder → Recorder) : M Unit := do (← read).recd.modify f
+@[noinline] def recording : M Bool := return (← (← read).recd.get).on
 def getBI : M Builtin := do (← read).builtin.get
 
 /-- `orElse` that ignores every error, as Java's `catch (Exception e) {}`. -/
