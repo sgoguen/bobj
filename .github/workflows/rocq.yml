@@ -1,0 +1,39 @@
+name: BOBJ in Rocq
+
+# Checks the theories in rocq/, builds the program and compares it with the
+# Java version on the demos.
+on:
+  push:
+    branches: [master]
+    paths: ['rocq/**', 'demos/**', 'lean/tests/**', '.github/workflows/rocq.yml']
+  pull_request:
+    paths: ['rocq/**', 'demos/**', 'lean/tests/**', '.github/workflows/rocq.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bobj-rocq-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container: debian:sid
+    steps:
+      - name: Install Rocq, OCaml and Java
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates git make python3 coq libcoq-stdlib ocaml \
+            ocaml-findlib libzarith-ocaml-dev default-jre-headless
+          rocq c -v
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check the theories and build
+        run: make -C rocq -j4
+      - name: Test
+        run: make -C rocq test

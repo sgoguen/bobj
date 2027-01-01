@@ -1,0 +1,10 @@
+_build/
+Makefile.rocq
+Makefile.rocq.conf
+.Makefile.rocq.d
+.lia.cache
+*.vo
+*.vok
+*.vos
+*.glob
+*.aux
