@@ -26,11 +26,15 @@ make test                             # needs Java
 ## Results
 
 `make test` runs all 56 demos and the 10 files in `../lean/tests/extra/` in
-the Java version and in this one. 64 of the 66 files print the same text
-(times aside), and all 877 results agree. The other two files have the same
-lines in another order: Java lists some constants in the order of a hash
-table. The output is also the same as that of the Lean port for all 66
-files.
+the Java version and in this one. All 877 results agree, and 64 of the 66
+files print the same text (times aside). One of them, `map.bob`, has an
+equation that Java parses in some runs and rejects in others; the port
+always accepts it, and the test repeats Java until the two agree, up to 12
+times. In the other two files,
+`modules.bob` and `paper.bob`, Java prints some constants and renamings in
+the order of a hash table, which changes from one run of Java to the next.
+For these the test only checks that the words of the output are the same.
+The output is the same as that of the Lean port for all 66 files.
 
 All 66 files take about 13 seconds in total here and about 4 in the Lean
 port, one after the other. The state is made of persistent trees instead of
