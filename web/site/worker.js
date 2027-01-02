@@ -1,14 +1,14 @@
-// Runs the Lean interpreter off the main thread, one item at a time.
+// Runs the interpreter off the main thread, one item at a time.
 importScripts("engine/bobj.js");
-// Browsers give WebAssembly little stack: about 500 nested reductions fit.
+// How deep reductions may nest, and how many rewrites a command may do.
 const DEPTH = 380, REWRITES = 300000;
 let M = null, job = null;
 
 onmessage = async ({ data }) => {
   try {
     if (data.type === "init") {
-      M = await createBobj({ wasmBinary: data.wasm, print() {}, printErr() {} });
-      if (!M.ccall("w_load", "number", [], []) || !M.ccall("w_start", "number", ["number", "number"], [DEPTH, REWRITES])) throw new Error("the interpreter did not start");
+      M = await createBobj({ wasmBinary: data.wasm });
+      M.start(DEPTH, REWRITES);
       postMessage({ type: "ready" });
     } else if (data.type === "run") {
       const idle = !job;
@@ -30,11 +30,11 @@ function pump() {
   const j = job;
   try {
     // Items before the first change are kept, and answered from memory.
-    if (j.fresh) { if (M.ccall("w_source", "number", ["string"], [j.src]) < 0) throw new Error("the document could not be read"); j.fresh = false; }
+    if (j.fresh) { M.source(j.src); j.fresh = false; }
     const t0 = performance.now();
     let end = false;
     do {
-      const s = M.ccall("w_step", "string", [], []);
+      const s = M.step();
       if (!s) { end = true; break; }
       // at once, since the next item may never end
       postMessage({ type: "results", id: j.id, out: [JSON.parse(s)], end });

@@ -8,7 +8,7 @@
 From Stdlib Require Import List String Ascii Bool Arith NArith ZArith.
 From Stdlib Require Import Extraction ExtrOcamlBasic ExtrOcamlNativeString.
 From Stdlib Require Import ExtrOcamlNatInt ExtrOcamlZBigInt.
-From Bobj Require Import Util State Commands.
+From Bobj Require Import Util State Commands Web.
 
 (* nat as int.  The type annotations matter for speed: without them OCaml
    uses its polymorphic comparison. *)
@@ -18,6 +18,7 @@ Extract Constant Nat.leb => "(fun (n : int) m -> n <= m)".
 Extract Constant Nat.ltb => "(fun (n : int) m -> n < m)".
 Extract Constant Nat.max => "(fun (n : int) m -> if n < m then m else n)".
 Extract Constant Nat.min => "(fun (n : int) m -> if n < m then n else m)".
+Extract Constant Init.Nat.sub => "(fun (n : int) m -> if n < m then 0 else n - m)".
 Extract Constant Nat.sub => "(fun (n : int) m -> if n < m then 0 else n - m)".
 Extract Constant Nat.odd => "(fun n -> n land 1 = 1)".
 Extract Constant Nat.even => "(fun n -> n land 1 = 0)".
@@ -61,4 +62,4 @@ Extract Constant String.prefix =>
 Extraction Inline bind ret gets get modify gassed.
 
 Set Extraction Output Directory ".".
-Extraction "bobj_core.ml" run.
+Extraction "bobj_core.ml" run web0 webInit webSource webStep.

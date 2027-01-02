@@ -160,7 +160,14 @@ Definition arr_set {A} (a : arr A) (i : nat) (x : A) : arr A :=
   if i <? arr_size a then mkArr (arr_size a) (tput (S i) (arr_tree a) i x) else a.
 Definition arr_modify {A} (a : arr A) (i : nat) (f : A -> A) : arr A :=
   match arr_get a i with Some x => arr_set a i (f x) | None => a end.
+(** The first [n] elements. *)
+Definition arr_cut {A} (a : arr A) (n : nat) : arr A :=
+  if n <? arr_size a then mkArr n (arr_tree a) else a.
+Definition arr_list {A} (a : arr A) : list A := filter_map (arr_get a) (seq 0 (arr_size a)).
 Definition arr_of_list {A} (l : list A) : arr A := fold_left arr_push l arr_empty.
+(** [n] more elements [x]. *)
+Fixpoint arr_fill {A} (n : nat) (x : A) (a : arr A) : arr A :=
+  match n with 0 => a | S n => arr_fill n x (arr_push a x) end.
 
 (** * Characters *)
 
@@ -180,11 +187,29 @@ Definition ceqb : ascii -> ascii -> bool := Ascii.eqb.
 
 Definition blen (s : string) : nat := String.length s.
 Definition is_cont (c : ascii) : bool := let n := code c in (128 <=? n) && (n <? 192).
-Fixpoint count_cont (l : list ascii) (n : nat) : nat :=
-  match l with [] => n | c :: l => count_cont l (if is_cont c then n else S n) end.
 Definition chars : string -> list ascii := list_ascii_of_string.
 Definition of_chars : list ascii -> string := string_of_list_ascii.
-Definition slen (s : string) : nat := count_cont (chars s) 0.
+
+(** The byte where the character number [n] begins, if there is one. *)
+Fixpoint char_pos_go (k n i : nat) (s : string) : option nat :=
+  match k with
+  | 0 => None
+  | S k =>
+      match String.get i s with
+      | None => None
+      | Some c =>
+          if is_cont c then char_pos_go k n (S i) s
+          else match n with 0 => Some i | S n => char_pos_go k n (S i) s end
+      end
+  end.
+Definition char_pos (n : nat) (s : string) : option nat := char_pos_go (S (blen s)) n 0 s.
+(** Count characters, and line ends, between two bytes. *)
+Fixpoint count_from (p : ascii -> bool) (s : string) (k i n : nat) : nat :=
+  match k with
+  | 0 => n
+  | S k => count_from p s k (S i) (match String.get i s with Some c => if p c then S n else n | None => n end)
+  end.
+Definition slen (s : string) : nat := count_from (fun c => negb (is_cont c)) s (blen s) 0 0.
 
 Definition starts (p s : string) : bool := String.prefix p s.
 Definition sdrop (n : nat) (s : string) : string := String.substring n (blen s - n) s.
@@ -196,29 +221,43 @@ Definition sempty (s : string) : bool := blen s =? 0.
 Definition cat (l : list string) : string := String.concat "" l.
 Definition join (sep : string) (l : list string) : string := String.concat sep l.
 Definition char_at (s : string) (i : nat) : option ascii := String.get i s.
-Definition sall (p : ascii -> bool) (s : string) : bool := forallb p (chars s).
-Definition sany (p : ascii -> bool) (s : string) : bool := existsb p (chars s).
+(** These go through the text by position, without making a list of it. *)
+Fixpoint sall_go (p : ascii -> bool) (s : string) (k i : nat) : bool :=
+  match k with
+  | 0 => true
+  | S k => match String.get i s with Some c => if p c then sall_go p s k (S i) else false | None => true end
+  end.
+Definition sall (p : ascii -> bool) (s : string) : bool := sall_go p s (blen s) 0.
+Definition sany (p : ascii -> bool) (s : string) : bool := negb (sall (fun c => negb (p c)) s).
 Definition shas (s : string) (c : ascii) : bool := sany (ceqb c) s.
 
+Definition is_sp_at (s : string) (i : nat) : bool :=
+  match String.get i s with Some c => is_sp c | None => false end.
+(** Where the white space at the end begins, and where the text begins. *)
+Fixpoint end_go (k : nat) (s : string) : nat :=
+  match k with 0 => 0 | S j => if is_sp_at s j then end_go j s else k end.
+Fixpoint begin_go (k i : nat) (s : string) : nat :=
+  match k with 0 => i | S k => if is_sp_at s i then begin_go k (S i) s else i end.
+Definition trim_end (s : string) : string :=
+  let e := end_go (blen s) s in if e =? blen s then s else stake e s.
 Fixpoint drop_while {A} (p : A -> bool) (l : list A) : list A :=
   match l with [] => [] | c :: l' => if p c then drop_while p l' else l end.
 (** Remove white space on both sides. *)
 Definition trim (s : string) : string :=
-  let first := match char_at s 0 with Some c => is_sp c | None => false end in
-  let last := match char_at s (blen s - 1) with Some c => is_sp c | None => false end in
-  if first || last then of_chars (rev (drop_while is_sp (rev (drop_while is_sp (chars s))))) else s.
-Definition trim_end (s : string) : string :=
-  match char_at s (blen s - 1) with
-  | Some c => if is_sp c then of_chars (rev (drop_while is_sp (rev (chars s)))) else s
-  | None => s
-  end.
+  let s := trim_end s in
+  let b := begin_go (blen s) 0 s in if b =? 0 then s else sdrop b s.
 
-(** All parts between the characters that satisfy [d]; at least one. *)
-Definition split_by (d : ascii -> bool) (s : string) : list string :=
-  let '(cur, parts) :=
-    fold_right (fun c '(cur, parts) => if d c then ([], of_chars cur :: parts) else (c :: cur, parts))
-      ([], []) (chars s) in
-  of_chars cur :: parts.
+(** All parts between the characters that satisfy [d]; at least one.  A part
+    began at [from]. *)
+Fixpoint split_go (d : ascii -> bool) (s : string) (k from i : nat) (acc : list string) : list string :=
+  match k with
+  | 0 => rev (String.substring from (i - from) s :: acc)
+  | S k =>
+      if match String.get i s with Some c => d c | None => false end
+      then split_go d s k (S i) (S i) (String.substring from (i - from) s :: acc)
+      else split_go d s k from (S i) acc
+  end.
+Definition split_by (d : ascii -> bool) (s : string) : list string := split_go d s (blen s) 0 0 [].
 (** The maximal runs of characters that do not satisfy [d]. *)
 Definition tokenize_by (d : ascii -> bool) (s : string) : list string :=
   filter (fun w => negb (sempty w)) (split_by d s).

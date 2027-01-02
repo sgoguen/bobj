@@ -525,9 +525,9 @@ Section Instances.
     let params := combine mods (combine (m_paraNames me) (m_paraMods me)) in
     iterM (fun '(x, (_, p)) =>
       let* b := isParameterized p in when (negb b) (importModule result x)) params ;;
-    let* result :=
+    let* (result, parts) :=
       match m_bindings me with
-      | None => ret result
+      | None => ret (result, [])
       | Some b =>
           let* (newenv, oldenv) := foldM (fun '(newenv, oldenv) '(x, (pn, p)) =>
             let* pd := getMod p in
@@ -542,13 +542,16 @@ Section Instances.
               let* n := modName tmp in changeModuleName p z (annotate z pn) n) tmp (m_protects pd) in
             ret (newenv ++ [(atom pn, x)], oldenv ++ [(atom pn, tmp)])) (b, b) params in
           let* envs := newEnv newenv in
-          let* p := foldM (fun '(result, pviews) mn =>
+          modRec (upd_c_instDepth S) ;;
+          let* p := foldM (fun '(result, pviews, parts) mn =>
             let* (tmp, v) := getModule mn envs oldenv in
             let* v := foldM (fun v w => imgView w v) v pviews in
             let* result := imgModule v result in
             importModule result tmp ;;
-            ret (result, pviews ++ [v])) (result, []) (m_protects me) in
-          ret (fst p)
+            ret (result, pviews ++ [v], parts ++ [(mn, (v, tmp))])) (result, [], []) (m_protects me) in
+          modRec (upd_c_instDepth Nat.pred) ;;
+          let '(result, _, parts) := p in
+          ret (result, parts)
       end in
     let* result := foldM (fun result '((x, (pn, p)), nota) =>
       let* pd := getMod p in
@@ -607,6 +610,9 @@ Section Instances.
         modMod result (fun s => upd_m_paraNames (fun l => l ++ [pn]) (upd_m_paraMods (fun l => l ++ [pm]) s)))
         (skipn levels!!0 (combine (m_paraNames me) (m_paraMods me))) ;;
       modMod result (set_m_levels (Some (map (fun l => l - levels!!0) (tl levels))))) ;;
+    modRec (fun r =>
+      if negb (c_on r) || (0 <? c_quiet r) then r else
+      upd_c_insts (cons (mkInst (c_instDepth r) m result (m_paraNames me) mods parts)) r) ;;
     ret result.
 
   Definition instanceByF (m : ModId) (mods : list ModId) (nots : list (option string)) (env : Env)
@@ -677,7 +683,9 @@ Section Instances.
         let news := map (fun x => snd (snd x)) l in
         let none := repeat None (length args) in
         let* newR := instanceByF newM (map fst news) none env in
+        modRec (upd_c_quiet S) ;;
         let* oldR := instanceByF oldM (map fst olds) none env in
+        modRec (upd_c_quiet Nat.pred) ;;
         let* r := newView "" oldR newR in
         iterM (fun v =>
           let* d := getView v in

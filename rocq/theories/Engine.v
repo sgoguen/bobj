@@ -11,6 +11,103 @@ Local Open Scope string_scope.
 Local Open Scope list_scope.
 Local Open Scope nat_scope.
 
+(** ** Recording rewrites for the browser version *)
+
+(** The first [n] characters of a text that is longer. *)
+Definition clip (n : nat) (s : string) : string :=
+  if blen s <=? n then s else
+  match char_pos n s with Some i => stake i s ^^ " ..." | None => s end.
+Definition short : string -> string := clip 1500.
+
+(** Begin a rewrite of [t]; the result names it. *)
+Definition recOpen (kind : string) (t : TermId) : M (option nat) :=
+  let* r := gets s_rec in
+  if negb (c_on r) then ret None else
+  let i := arr_size (c_nodes r) in
+  if c_full r then ret (Some rec_limit) else
+  if rec_limit <=? i then modRec (set_c_full true) ;; ret (Some rec_limit) else
+  let* x := strT t in
+  modRec (fun r => upd_c_nodes (fun a => arr_push a (mkNode (c_depth r) kind (short x) None "" [] "" "" ""))
+                     (upd_c_depth S r)) ;;
+  ret (Some i).
+
+Definition rec_node (r : Recorder) (i : nat) : option RecNode :=
+  if i <? arr_size (c_nodes r) then arr_get (c_nodes r) i else None.
+Definition rec_mod (i : nat) (f : RecNode -> RecNode) : Recorder -> Recorder :=
+  upd_c_nodes (fun a => if i <? arr_size a then arr_modify a i f else a).
+
+(** It is finished, with this result. *)
+Definition recClose (i : option nat) (t : TermId) : M unit :=
+  match i with
+  | None => ret tt
+  | Some k =>
+      let* r := gets s_rec in
+      match rec_node r k with
+      | None => ret tt
+      | Some n =>
+          let* x := strT t in
+          modRec (fun r => rec_mod k (set_d_result (short x)) (set_c_depth (d_depth n) (set_c_closed i r)))
+      end
+  end.
+
+(** It did not take place after all. *)
+Definition recDrop (i : option nat) : M unit :=
+  match i with
+  | None => ret tt
+  | Some k => modRec (fun r =>
+      match rec_node r k with
+      | Some n => upd_c_nodes (fun a => arr_cut a k) (set_c_depth (d_depth n) (set_c_full false r))
+      | None => r
+      end)
+  end.
+
+Definition recRule (i : option nat) (e : Equation) (h : Subst) : M unit :=
+  match i with
+  | None => ret tt
+  | Some k =>
+      let* x := eqnStr e in
+      let* l := mapM (fun '(v, t) => let* y := strT t in ret (w_name v, short y)) h in
+      modRec (rec_mod k (fun n => set_d_eqn (Some e) (set_d_text x (set_d_binds l n))))
+  end.
+
+Definition recRight (i : option nat) (t : TermId) : M unit :=
+  match i with
+  | None => ret tt
+  | Some k => let* x := strT t in modRec (rec_mod k (set_d_right (short x)))
+  end.
+
+(** Note what the whole expression has become. *)
+Definition recWhole (t : TermId) : M unit :=
+  let* r := gets s_rec in
+  match (if c_on r then c_closed r else None) with
+  | None => ret tt
+  | Some k =>
+      match rec_node r k with
+      | None => ret tt
+      | Some n =>
+          when (d_depth n =? c_depth r) (
+            let* x := strT t in
+            modRec (fun r => rec_mod k (set_d_whole (short x)) (set_c_closed None r)))
+      end
+  end.
+
+(** A step without inner steps, if it changes anything. *)
+Definition recBuiltin (kind : string) (t r : TermId) : M unit :=
+  let* on := recording in
+  when on (
+    let* a := strT t in
+    let* b := strT r in
+    when (negb (String.eqb a b)) (
+      let* i := recOpen kind t in recClose i r ;; recWhole r)).
+
+(** Stop after as many rewrites as are allowed. *)
+Definition countRewrite : M unit :=
+  modSt (upd_x_rewrites S) ;;
+  let* st := getSt in
+  when ((0 <? x_fuel st) && (x_fuel st <? x_rewrites st))
+    (fail EOverflow (cat ["stopped after "; show_nat (x_fuel st);
+                          " rewrites, there might be an infinite reduction."])).
+
 Record Engine := mkEngine {
   g_s : ModData;
   g_rules : SM.t (list Equation);
@@ -714,28 +811,34 @@ Section Engine.
           let* a := sortOf c in
           let* b := sortOf t in
           if srt_eqb a b || less_sort s a b || less_sort s b a then
-            modT c (set_t_parent None) ;; ret c
+            modT c (set_t_parent None) ;; recBuiltin "seen" t c ;; ret c
           else ret t
       end in
     let next r :=
       let* x := redexR R r 0 in
       match x with Some _ => ret x | None => specialR R r 0 end in
+    let simp r :=
+      let* y := simplify s r in
+      recBuiltin "builtin" r y ;;
+      let* x := next y in
+      ret (y, x) in
     let settle r :=
       let* x := next r in
       match x with
       | Some _ => ret (r, x)
-      | None => let* r := simplify s r in let* x := next r in ret (r, x)
+      | None => simp r
       end in
     let* x := next r in
     let changed := is_some x in
     let* p := if changed then ret (r, x)
-              else let* r := simplify s r in let* x := next r in ret (r, x) in
+              else simp r in
     let* r := repeatM (fun '(r, x) =>
       match x with
       | None => ret (Done r)
       | Some rx =>
           let* r := step r rx in
           resort r ;;
+          recWhole r ;;
           fmap Next (settle r)
       end) p in
     when changed (
@@ -783,11 +886,14 @@ Section Engine.
     match h with
     | None => ret None
     | Some h =>
+    let* mark := recOpen "eq" t in
+    recRule mark e h ;;
+    let drop : M (option Redex) := recDrop mark ;; ret None in
     let* ok := holds (e_cond e) h true in
-    if negb ok then ret None else
+    if negb ok then drop else
     let* rhs := tryOpt (substT s h (e_right e)) in
     match rhs with
-    | None => ret None
+    | None => drop
     | Some rhs =>
     let* rd := getT rhs in
     let* rhs :=
@@ -813,7 +919,7 @@ Section Engine.
         say ["warning: non-termination corrected"; "rewrite target: " ^^ input; u;
              "result: " ^^ rs; cat ["take "; rs; " as normal form"]; hline]) ;;
       modSt (set_x_nonterm true) ;;
-      ret None
+      drop
     else
     let* steps := gets s_steps in
     if match lookupP String.eqb steps rs with Some x => String.eqb x input | None => false end then
@@ -822,12 +928,15 @@ Section Engine.
         say ["warning: non-termination corrected"; "rewrite target: " ^^ input; u; "result: " ^^ rs;
              cat [rs; " is already rewritten to "; input; ", take "; input; " as normal form"]; hline]) ;;
       modSt (set_x_nonterm true) ;;
-      ret None
+      drop
     else
       when tr (let* u := use in
         say ["rewrite target: " ^^ input; u; "result: " ^^ rs; hline]) ;;
       modify (upd_s_steps (fun m => putP String.eqb (if 2 <? length m then [] else m) input rs)) ;;
+      countRewrite ;;
+      recRight mark rhs ;;
       let* r := reduceR R rhs in
+      recClose mark r ;;
       let* sr := sortOf r in
       when (less_sort s so sr) (modT r (set_t_sort so)) ;;
       ret (Some (mkRedex t r pos))
@@ -851,7 +960,10 @@ Section Engine.
     | HOp o =>
     if t_nocheck d || t_nogcheck d then ret None else
     let* ks := subsOf d in
-    let new (r : M TermId) : M (option Redex) := let* r := r in ret (Some (mkRedex t r pos)) in
+    let* mark := if is_key o keyMetaEq || is_key o keyMetaNeq then recOpen "compare" t else ret None in
+    let drop : M (option Redex) := recDrop mark ;; ret None in
+    let new (r : M TermId) : M (option Redex) :=
+      let* r := r in recClose mark r ;; ret (Some (mkRedex t r pos)) in
     let value b := new (boolConst s b) in
     let side i := let* k := localCopy ks!!i in reduceR R k in
     let rest : M (option Redex) :=
@@ -897,11 +1009,11 @@ Section Engine.
       let* st := getSt in
       if negb (x_turnoff2Eq st) then value false else
       let* ground := andM (isGround a) (isGround b) in
-      if (ground : bool) then ret None else
+      if (ground : bool) then drop else
       let* sa := sortOf a in
-      if srt_eqb sa boolSort then (if x_turnoff3Eq st then ret None else value false) else
+      if srt_eqb sa boolSort then (if x_turnoff3Eq st then drop else value false) else
       let* same := andM (eqT a ks!!0) (eqT b ks!!1) in
-      if (same : bool) then ret None else new (mkT s o [a; b])
+      if (same : bool) then drop else new (mkT s o [a; b])
     else if is_key o keyMetaNeq then
       let* a := side 0 in
       let* b := side 1 in
@@ -909,7 +1021,7 @@ Section Engine.
       if (same : bool) then value false else
       let* st := getSt in
       let* ok := orM (ret (negb (x_turnoff2Eq st))) (andM (isGround a) (isGround b)) in
-      if (ok : bool) then value true else ret None
+      if (ok : bool) then value true else drop
     else if is_key o keyIdEq then let* b := eqT ks!!0 ks!!1 in value b
     else if is_key o keyIdNeq then let* b := eqT ks!!0 ks!!1 in value (negb b)
     else
@@ -958,8 +1070,15 @@ Section Engine.
       | HOp p => let* x := tryOpt (mkShared (Some s) p (t_subs rd)) in ret (odflt r x)
       | _ => ret r
       end in
-    let finish (r : TermId) : M (Step unit (option Redex)) :=
-      let* r := reduceR R r in ret (Done (Some (mkRedex t r pos))) in
+    let finish (mark : option nat) (r : TermId) : M (Step unit (option Redex)) :=
+      countRewrite ;;
+      recRight mark r ;;
+      let* r := reduceR R r in
+      recClose mark r ;;
+      ret (Done (Some (mkRedex t r pos))) in
+    let begin (e : Equation) (h : Subst) : M (option nat) :=
+      let* mark := recOpen "eq" t in recRule mark e h ;; ret mark in
+    let drop mark : M (Step unit (option Redex)) := recDrop mark ;; ret (Next tt) in
     let skip : M (Step unit (option Redex)) := ret (Next tt) in
     let* r := loopM (fun _ e =>
       if a_comm a && a_assoc a then
@@ -968,8 +1087,9 @@ Section Engine.
         | None => skip
         | Some m =>
             let* rest := if is_nil (pm_rest m) then ret None else fmap Some (foldOp s o (pm_rest m) None) in
+            let* mark := begin e (pm_subst m) in
             let* ok := holds (e_cond e) (pm_subst m) false in
-            if negb ok then skip else
+            if negb ok then drop mark else
             let* r := substT s (pm_subst m) (e_right e) in
             let* r := rebuild r in
             let* rd := getT r in
@@ -979,8 +1099,8 @@ Section Engine.
               | _, _ => ret (Some r)
               end in
             match r with
-            | None => ret (Done None)
-            | Some r => let* same := eqT r t in if (same : bool) then skip else finish r
+            | None => recDrop mark ;; ret (Done None)
+            | Some r => let* same := eqT r t in if (same : bool) then drop mark else finish mark r
             end
         end
       else if a_comm a then
@@ -988,28 +1108,30 @@ Section Engine.
         match h with
         | None => skip
         | Some h =>
+            let* mark := begin e h in
             let* ok := holds (e_cond e) h false in
-            if negb ok then skip else
+            if negb ok then drop mark else
             let* r := substT s h (e_right e) in
             let* r := rebuild r in
-            finish r
+            finish mark r
         end
       else if a_assoc a then
         let* m := partA t (e_left e) in
         match m with
         | None => skip
         | Some m =>
+            let* mark := begin e (pm_subst m) in
             let* ok := holds (e_cond e) (pm_subst m) false in
-            if negb ok then skip else
+            if negb ok then drop mark else
             let* r := substT s (pm_subst m) (e_right e) in
             let* same := eqT r t in
-            if (same : bool) then skip else
+            if (same : bool) then drop mark else
             let* r := rebuild r in
             let* r := match pm_before m with
                       | Some b => joinPiece s o (Some b) (Some r) | None => ret (Some r) end in
             let* r := match pm_after m with Some b => joinPiece s o r (Some b) | None => ret r end in
             let* r := need r in
-            finish r
+            finish mark r
         end
       else skip) tt (if a_comm a || a_assoc a then rulesFor g (o_name o) else []) in
     match r with

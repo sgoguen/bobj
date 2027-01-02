@@ -180,7 +180,7 @@ Definition lex : M Token := repeatM (fun _ : unit =>
   | None =>
       let* more := readMore in
       if (more : bool) then again
-      else ret (Done (mkToken Eof "" (r_line r) (r_col r) (r_line r) (r_col r)))
+      else ret (Done (mkToken Eof "" (r_line r) (r_col r) (r_line r) (r_col r) i i))
   | Some c =>
       if is_sp c || (code c =? 12) then move 1 ;; again else
       let star k := match char_at b (i + k) with Some c => ceqb c "*" | None => false end in
@@ -217,11 +217,11 @@ Definition lex : M Token := repeatM (fun _ : unit =>
       move (stop - i - width) ;;
       let* q := getSrc in
       let image := text i stop in
-      let t := mkToken kind image (r_line p) (r_col p) (r_line q) (r_col q) in
+      let t := mkToken kind image (r_line p) (r_col p) (r_line q) (r_col q) i stop in
       if String.eqb image "***>" then
         (* the comment to print goes up to the end of the line *)
         let j := skip b stop (fun c => negb (code c =? 10)) in
         move (Nat.min (S j) (blen b) - stop) ;;
-        ret (Done (set_k_kind Comment (set_k_image (text stop j) t)))
+        ret (Done (set_k_kind Comment (set_k_image (text stop j) (set_k_stop (Nat.min (S j) (blen b)) t))))
       else ret (Done t)
   end) tt.

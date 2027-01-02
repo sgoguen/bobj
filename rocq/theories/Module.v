@@ -62,8 +62,8 @@ Definition completeEquation (m : ModId) (e : Equation) : M unit :=
       let* v := match c with Some c => boolValue c | None => ret 1%Z end in
       let* old := orM (ret known) (orM (eqT a b) (isSubterm a b)) in
       if (old : bool) then ret []
-      else if (v =? 1)%Z then let* x := newEqn a b None "" in ret [x]
-      else if keepOpen then let* x := newEqn a b c "" in ret [x]
+      else if (v =? 1)%Z then let* x := newEqn a b None "" in ret [home_of e x]
+      else if keepOpen then let* x := newEqn a b c "" in ret [home_of e x]
       else ret [] in
     let* one := mapM (fun x => instantiate true [x]) vars in
     let* two := if length vars =? 2 then instantiate false vars else ret [] in

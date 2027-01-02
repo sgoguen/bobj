@@ -67,26 +67,34 @@ Record Equation := mkEqn {
   e_right : TermId;
   e_cond : option TermId;
   e_info : string;
-  e_name : option string
+  e_name : option string;
+  e_home : string;  (** the module that declares it, and the line; for the browser version *)
+  e_line : nat
 }.
 Definition upd_e_uid (f : nat -> nat) (r : Equation) : Equation :=
-  let 'mkEqn x0 x1 x2 x3 x4 x5 := r in mkEqn (f x0) x1 x2 x3 x4 x5.
+  let 'mkEqn x0 x1 x2 x3 x4 x5 x6 x7 := r in mkEqn (f x0) x1 x2 x3 x4 x5 x6 x7.
 Definition upd_e_left (f : TermId -> TermId) (r : Equation) : Equation :=
-  let 'mkEqn x0 x1 x2 x3 x4 x5 := r in mkEqn x0 (f x1) x2 x3 x4 x5.
+  let 'mkEqn x0 x1 x2 x3 x4 x5 x6 x7 := r in mkEqn x0 (f x1) x2 x3 x4 x5 x6 x7.
 Definition upd_e_right (f : TermId -> TermId) (r : Equation) : Equation :=
-  let 'mkEqn x0 x1 x2 x3 x4 x5 := r in mkEqn x0 x1 (f x2) x3 x4 x5.
+  let 'mkEqn x0 x1 x2 x3 x4 x5 x6 x7 := r in mkEqn x0 x1 (f x2) x3 x4 x5 x6 x7.
 Definition upd_e_cond (f : option TermId -> option TermId) (r : Equation) : Equation :=
-  let 'mkEqn x0 x1 x2 x3 x4 x5 := r in mkEqn x0 x1 x2 (f x3) x4 x5.
+  let 'mkEqn x0 x1 x2 x3 x4 x5 x6 x7 := r in mkEqn x0 x1 x2 (f x3) x4 x5 x6 x7.
 Definition upd_e_info (f : string -> string) (r : Equation) : Equation :=
-  let 'mkEqn x0 x1 x2 x3 x4 x5 := r in mkEqn x0 x1 x2 x3 (f x4) x5.
+  let 'mkEqn x0 x1 x2 x3 x4 x5 x6 x7 := r in mkEqn x0 x1 x2 x3 (f x4) x5 x6 x7.
 Definition upd_e_name (f : option string -> option string) (r : Equation) : Equation :=
-  let 'mkEqn x0 x1 x2 x3 x4 x5 := r in mkEqn x0 x1 x2 x3 x4 (f x5).
+  let 'mkEqn x0 x1 x2 x3 x4 x5 x6 x7 := r in mkEqn x0 x1 x2 x3 x4 (f x5) x6 x7.
+Definition upd_e_home (f : string -> string) (r : Equation) : Equation :=
+  let 'mkEqn x0 x1 x2 x3 x4 x5 x6 x7 := r in mkEqn x0 x1 x2 x3 x4 x5 (f x6) x7.
+Definition upd_e_line (f : nat -> nat) (r : Equation) : Equation :=
+  let 'mkEqn x0 x1 x2 x3 x4 x5 x6 x7 := r in mkEqn x0 x1 x2 x3 x4 x5 x6 (f x7).
 Definition set_e_uid (x : nat) : Equation -> Equation := upd_e_uid (fun _ => x).
 Definition set_e_left (x : TermId) : Equation -> Equation := upd_e_left (fun _ => x).
 Definition set_e_right (x : TermId) : Equation -> Equation := upd_e_right (fun _ => x).
 Definition set_e_cond (x : option TermId) : Equation -> Equation := upd_e_cond (fun _ => x).
 Definition set_e_info (x : string) : Equation -> Equation := upd_e_info (fun _ => x).
 Definition set_e_name (x : option string) : Equation -> Equation := upd_e_name (fun _ => x).
+Definition set_e_home (x : string) : Equation -> Equation := upd_e_home (fun _ => x).
+Definition set_e_line (x : nat) : Equation -> Equation := upd_e_line (fun _ => x).
 
 Record TermData := mkTerm {
   t_head : Head;
@@ -320,22 +328,28 @@ Record Statics := mkStatics {
   x_showRetract : bool;
   x_depth : nat;
   x_nonterm : bool;  (** a rewrite was undone to end a loop *)
-  x_maxDepth : nat  (** how deep reductions may be nested *)
+  x_maxDepth : nat;  (** how deep reductions may be nested *)
+  x_fuel : nat;  (** how many rewrites one command may do; 0 for no limit *)
+  x_rewrites : nat
 }.
 Definition upd_x_trace (f : bool -> bool) (r : Statics) : Statics :=
-  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 := r in mkStatics (f x0) x1 x2 x3 x4 x5 x6.
+  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkStatics (f x0) x1 x2 x3 x4 x5 x6 x7 x8.
 Definition upd_x_turnoff2Eq (f : bool -> bool) (r : Statics) : Statics :=
-  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 := r in mkStatics x0 (f x1) x2 x3 x4 x5 x6.
+  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkStatics x0 (f x1) x2 x3 x4 x5 x6 x7 x8.
 Definition upd_x_turnoff3Eq (f : bool -> bool) (r : Statics) : Statics :=
-  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 := r in mkStatics x0 x1 (f x2) x3 x4 x5 x6.
+  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkStatics x0 x1 (f x2) x3 x4 x5 x6 x7 x8.
 Definition upd_x_showRetract (f : bool -> bool) (r : Statics) : Statics :=
-  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 := r in mkStatics x0 x1 x2 (f x3) x4 x5 x6.
+  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkStatics x0 x1 x2 (f x3) x4 x5 x6 x7 x8.
 Definition upd_x_depth (f : nat -> nat) (r : Statics) : Statics :=
-  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 := r in mkStatics x0 x1 x2 x3 (f x4) x5 x6.
+  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkStatics x0 x1 x2 x3 (f x4) x5 x6 x7 x8.
 Definition upd_x_nonterm (f : bool -> bool) (r : Statics) : Statics :=
-  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 := r in mkStatics x0 x1 x2 x3 x4 (f x5) x6.
+  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkStatics x0 x1 x2 x3 x4 (f x5) x6 x7 x8.
 Definition upd_x_maxDepth (f : nat -> nat) (r : Statics) : Statics :=
-  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 := r in mkStatics x0 x1 x2 x3 x4 x5 (f x6).
+  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkStatics x0 x1 x2 x3 x4 x5 (f x6) x7 x8.
+Definition upd_x_fuel (f : nat -> nat) (r : Statics) : Statics :=
+  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkStatics x0 x1 x2 x3 x4 x5 x6 (f x7) x8.
+Definition upd_x_rewrites (f : nat -> nat) (r : Statics) : Statics :=
+  let 'mkStatics x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkStatics x0 x1 x2 x3 x4 x5 x6 x7 (f x8).
 Definition set_x_trace (x : bool) : Statics -> Statics := upd_x_trace (fun _ => x).
 Definition set_x_turnoff2Eq (x : bool) : Statics -> Statics := upd_x_turnoff2Eq (fun _ => x).
 Definition set_x_turnoff3Eq (x : bool) : Statics -> Statics := upd_x_turnoff3Eq (fun _ => x).
@@ -343,6 +357,8 @@ Definition set_x_showRetract (x : bool) : Statics -> Statics := upd_x_showRetrac
 Definition set_x_depth (x : nat) : Statics -> Statics := upd_x_depth (fun _ => x).
 Definition set_x_nonterm (x : bool) : Statics -> Statics := upd_x_nonterm (fun _ => x).
 Definition set_x_maxDepth (x : nat) : Statics -> Statics := upd_x_maxDepth (fun _ => x).
+Definition set_x_fuel (x : nat) : Statics -> Statics := upd_x_fuel (fun _ => x).
+Definition set_x_rewrites (x : nat) : Statics -> Statics := upd_x_rewrites (fun _ => x).
 
 (** Modules that Java creates once, as static fields. *)
 Record Builtin := mkBuiltin {
@@ -357,26 +373,34 @@ Record Token := mkToken {
   k_line : nat;
   k_col : nat;
   k_endLine : nat;
-  k_endCol : nat
+  k_endCol : nat;
+  k_start : nat;  (** from here up to there in the text, in bytes *)
+  k_stop : nat
 }.
 Definition upd_k_kind (f : TK -> TK) (r : Token) : Token :=
-  let 'mkToken x0 x1 x2 x3 x4 x5 := r in mkToken (f x0) x1 x2 x3 x4 x5.
+  let 'mkToken x0 x1 x2 x3 x4 x5 x6 x7 := r in mkToken (f x0) x1 x2 x3 x4 x5 x6 x7.
 Definition upd_k_image (f : string -> string) (r : Token) : Token :=
-  let 'mkToken x0 x1 x2 x3 x4 x5 := r in mkToken x0 (f x1) x2 x3 x4 x5.
+  let 'mkToken x0 x1 x2 x3 x4 x5 x6 x7 := r in mkToken x0 (f x1) x2 x3 x4 x5 x6 x7.
 Definition upd_k_line (f : nat -> nat) (r : Token) : Token :=
-  let 'mkToken x0 x1 x2 x3 x4 x5 := r in mkToken x0 x1 (f x2) x3 x4 x5.
+  let 'mkToken x0 x1 x2 x3 x4 x5 x6 x7 := r in mkToken x0 x1 (f x2) x3 x4 x5 x6 x7.
 Definition upd_k_col (f : nat -> nat) (r : Token) : Token :=
-  let 'mkToken x0 x1 x2 x3 x4 x5 := r in mkToken x0 x1 x2 (f x3) x4 x5.
+  let 'mkToken x0 x1 x2 x3 x4 x5 x6 x7 := r in mkToken x0 x1 x2 (f x3) x4 x5 x6 x7.
 Definition upd_k_endLine (f : nat -> nat) (r : Token) : Token :=
-  let 'mkToken x0 x1 x2 x3 x4 x5 := r in mkToken x0 x1 x2 x3 (f x4) x5.
+  let 'mkToken x0 x1 x2 x3 x4 x5 x6 x7 := r in mkToken x0 x1 x2 x3 (f x4) x5 x6 x7.
 Definition upd_k_endCol (f : nat -> nat) (r : Token) : Token :=
-  let 'mkToken x0 x1 x2 x3 x4 x5 := r in mkToken x0 x1 x2 x3 x4 (f x5).
+  let 'mkToken x0 x1 x2 x3 x4 x5 x6 x7 := r in mkToken x0 x1 x2 x3 x4 (f x5) x6 x7.
+Definition upd_k_start (f : nat -> nat) (r : Token) : Token :=
+  let 'mkToken x0 x1 x2 x3 x4 x5 x6 x7 := r in mkToken x0 x1 x2 x3 x4 x5 (f x6) x7.
+Definition upd_k_stop (f : nat -> nat) (r : Token) : Token :=
+  let 'mkToken x0 x1 x2 x3 x4 x5 x6 x7 := r in mkToken x0 x1 x2 x3 x4 x5 x6 (f x7).
 Definition set_k_kind (x : TK) : Token -> Token := upd_k_kind (fun _ => x).
 Definition set_k_image (x : string) : Token -> Token := upd_k_image (fun _ => x).
 Definition set_k_line (x : nat) : Token -> Token := upd_k_line (fun _ => x).
 Definition set_k_col (x : nat) : Token -> Token := upd_k_col (fun _ => x).
 Definition set_k_endLine (x : nat) : Token -> Token := upd_k_endLine (fun _ => x).
 Definition set_k_endCol (x : nat) : Token -> Token := upd_k_endCol (fun _ => x).
+Definition set_k_start (x : nat) : Token -> Token := upd_k_start (fun _ => x).
+Definition set_k_stop (x : nat) : Token -> Token := upd_k_stop (fun _ => x).
 
 (** A source of commands, with the tokens that were read ahead. *)
 Record Src := mkSrc {
@@ -427,34 +451,37 @@ Record Session := mkSession {
   n_boolInclude : bool;
   n_time : Z;
   n_timeChecked : bool;
-  n_dir : string
+  n_dir : string;
+  n_files : bool  (** there are files to read *)
 }.
 Definition upd_n_cur (f : option ModId -> option ModId) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession (f x0) x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12.
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession (f x0) x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13.
 Definition upd_n_dyn (f : option ModId -> option ModId) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession x0 (f x1) x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12.
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 (f x1) x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13.
 Definition upd_n_last (f : option ModId -> option ModId) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession x0 x1 (f x2) x3 x4 x5 x6 x7 x8 x9 x10 x11 x12.
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 x1 (f x2) x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13.
 Definition upd_n_term (f : option TermId -> option TermId) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession x0 x1 x2 (f x3) x4 x5 x6 x7 x8 x9 x10 x11 x12.
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 x1 x2 (f x3) x4 x5 x6 x7 x8 x9 x10 x11 x12 x13.
 Definition upd_n_stack (f : list TermId -> list TermId) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession x0 x1 x2 x3 (f x4) x5 x6 x7 x8 x9 x10 x11 x12.
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 x1 x2 x3 (f x4) x5 x6 x7 x8 x9 x10 x11 x12 x13.
 Definition upd_n_views (f : list (string * ViewId) -> list (string * ViewId)) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession x0 x1 x2 x3 x4 (f x5) x6 x7 x8 x9 x10 x11 x12.
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 x1 x2 x3 x4 (f x5) x6 x7 x8 x9 x10 x11 x12 x13.
 Definition upd_n_para (f : list (string * ModId) -> list (string * ModId)) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession x0 x1 x2 x3 x4 x5 (f x6) x7 x8 x9 x10 x11 x12.
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 x1 x2 x3 x4 x5 (f x6) x7 x8 x9 x10 x11 x12 x13.
 Definition upd_n_cobasisUpdated (f : bool -> bool) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession x0 x1 x2 x3 x4 x5 x6 (f x7) x8 x9 x10 x11 x12.
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 x1 x2 x3 x4 x5 x6 (f x7) x8 x9 x10 x11 x12 x13.
 Definition upd_n_trace (f : bool -> bool) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession x0 x1 x2 x3 x4 x5 x6 x7 (f x8) x9 x10 x11 x12.
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 x1 x2 x3 x4 x5 x6 x7 (f x8) x9 x10 x11 x12 x13.
 Definition upd_n_boolInclude (f : bool -> bool) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 (f x9) x10 x11 x12.
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 (f x9) x10 x11 x12 x13.
 Definition upd_n_time (f : Z -> Z) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 (f x10) x11 x12.
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 (f x10) x11 x12 x13.
 Definition upd_n_timeChecked (f : bool -> bool) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 (f x11) x12.
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 (f x11) x12 x13.
 Definition upd_n_dir (f : string -> string) (r : Session) : Session :=
-  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 := r in mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 (f x12).
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 (f x12) x13.
+Definition upd_n_files (f : bool -> bool) (r : Session) : Session :=
+  let 'mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 := r in mkSession x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 (f x13).
 Definition set_n_cur (x : option ModId) : Session -> Session := upd_n_cur (fun _ => x).
 Definition set_n_dyn (x : option ModId) : Session -> Session := upd_n_dyn (fun _ => x).
 Definition set_n_last (x : option ModId) : Session -> Session := upd_n_last (fun _ => x).
@@ -468,6 +495,7 @@ Definition set_n_boolInclude (x : bool) : Session -> Session := upd_n_boolInclud
 Definition set_n_time (x : Z) : Session -> Session := upd_n_time (fun _ => x).
 Definition set_n_timeChecked (x : bool) : Session -> Session := upd_n_timeChecked (fun _ => x).
 Definition set_n_dir (x : string) : Session -> Session := upd_n_dir (fun _ => x).
+Definition set_n_files (x : bool) : Session -> Session := upd_n_files (fun _ => x).
 
 (** What the interpreter needs from outside.  These are functions, so the model assumes that files do not change while it runs; the line, clock and output functions get a counter. *)
 Record Host := mkHost {
@@ -479,6 +507,103 @@ Record Host := mkHost {
   h_emit : nat -> string -> nat;  (** print; gives the next counter *)
   h_floats : FloatExt
 }.
+
+(** What the browser version records.  Nothing is recorded, and the results
+    are the same, unless [c_on] is set. *)
+
+(** One rewrite.  What was done on the way to its result follows it, one
+    level deeper. *)
+Record RecNode := mkNode {
+  d_depth : nat;
+  d_kind : string;  (** "eq": an equation; "compare": [==] and [=/=]; "builtin"; "seen": a result from earlier in the same command *)
+  d_term : string;
+  d_eqn : option Equation;
+  d_text : string;  (** the equation *)
+  d_binds : list (string * string);
+  d_right : string;  (** the right side with the bindings *)
+  d_result : string;
+  d_whole : string  (** the expression around it afterwards *)
+}.
+Definition upd_d_depth (f : nat -> nat) (r : RecNode) : RecNode :=
+  let 'mkNode x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkNode (f x0) x1 x2 x3 x4 x5 x6 x7 x8.
+Definition upd_d_kind (f : string -> string) (r : RecNode) : RecNode :=
+  let 'mkNode x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkNode x0 (f x1) x2 x3 x4 x5 x6 x7 x8.
+Definition upd_d_term (f : string -> string) (r : RecNode) : RecNode :=
+  let 'mkNode x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkNode x0 x1 (f x2) x3 x4 x5 x6 x7 x8.
+Definition upd_d_eqn (f : option Equation -> option Equation) (r : RecNode) : RecNode :=
+  let 'mkNode x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkNode x0 x1 x2 (f x3) x4 x5 x6 x7 x8.
+Definition upd_d_text (f : string -> string) (r : RecNode) : RecNode :=
+  let 'mkNode x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkNode x0 x1 x2 x3 (f x4) x5 x6 x7 x8.
+Definition upd_d_binds (f : list (string * string) -> list (string * string)) (r : RecNode) : RecNode :=
+  let 'mkNode x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkNode x0 x1 x2 x3 x4 (f x5) x6 x7 x8.
+Definition upd_d_right (f : string -> string) (r : RecNode) : RecNode :=
+  let 'mkNode x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkNode x0 x1 x2 x3 x4 x5 (f x6) x7 x8.
+Definition upd_d_result (f : string -> string) (r : RecNode) : RecNode :=
+  let 'mkNode x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkNode x0 x1 x2 x3 x4 x5 x6 (f x7) x8.
+Definition upd_d_whole (f : string -> string) (r : RecNode) : RecNode :=
+  let 'mkNode x0 x1 x2 x3 x4 x5 x6 x7 x8 := r in mkNode x0 x1 x2 x3 x4 x5 x6 x7 (f x8).
+Definition set_d_depth (x : nat) : RecNode -> RecNode := upd_d_depth (fun _ => x).
+Definition set_d_kind (x : string) : RecNode -> RecNode := upd_d_kind (fun _ => x).
+Definition set_d_term (x : string) : RecNode -> RecNode := upd_d_term (fun _ => x).
+Definition set_d_eqn (x : option Equation) : RecNode -> RecNode := upd_d_eqn (fun _ => x).
+Definition set_d_text (x : string) : RecNode -> RecNode := upd_d_text (fun _ => x).
+Definition set_d_binds (x : list (string * string)) : RecNode -> RecNode := upd_d_binds (fun _ => x).
+Definition set_d_right (x : string) : RecNode -> RecNode := upd_d_right (fun _ => x).
+Definition set_d_result (x : string) : RecNode -> RecNode := upd_d_result (fun _ => x).
+Definition set_d_whole (x : string) : RecNode -> RecNode := upd_d_whole (fun _ => x).
+
+(** One instantiation of a parameterized module. *)
+Record RecInst := mkInst {
+  i_depth : nat;
+  i_generic : ModId;
+  i_result : ModId;
+  i_names : list string;
+  i_args : list ModId;
+  i_parts : list (MName * (ViewId * ModId))  (** the modules that it imports: how the name was written, the view from the general to the special one, the result *)
+}.
+
+Record Recorder := mkRecorder {
+  c_on : bool;
+  c_depth : nat;
+  c_full : bool;  (** there were more than [rec_limit] rewrites *)
+  c_nodes : arr RecNode;
+  c_closed : option nat;  (** the rewrite that was finished last *)
+  c_instDepth : nat;
+  c_quiet : nat;
+  c_insts : list RecInst;  (** last first *)
+  c_given : list (ViewId * (nat * (nat * nat)));  (** how much of a view was written down: sorts, operations, terms *)
+  c_log : string  (** the trace of [cred] *)
+}.
+Definition upd_c_on (f : bool -> bool) (r : Recorder) : Recorder :=
+  let 'mkRecorder x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 := r in mkRecorder (f x0) x1 x2 x3 x4 x5 x6 x7 x8 x9.
+Definition upd_c_depth (f : nat -> nat) (r : Recorder) : Recorder :=
+  let 'mkRecorder x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 := r in mkRecorder x0 (f x1) x2 x3 x4 x5 x6 x7 x8 x9.
+Definition upd_c_full (f : bool -> bool) (r : Recorder) : Recorder :=
+  let 'mkRecorder x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 := r in mkRecorder x0 x1 (f x2) x3 x4 x5 x6 x7 x8 x9.
+Definition upd_c_nodes (f : arr RecNode -> arr RecNode) (r : Recorder) : Recorder :=
+  let 'mkRecorder x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 := r in mkRecorder x0 x1 x2 (f x3) x4 x5 x6 x7 x8 x9.
+Definition upd_c_closed (f : option nat -> option nat) (r : Recorder) : Recorder :=
+  let 'mkRecorder x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 := r in mkRecorder x0 x1 x2 x3 (f x4) x5 x6 x7 x8 x9.
+Definition upd_c_instDepth (f : nat -> nat) (r : Recorder) : Recorder :=
+  let 'mkRecorder x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 := r in mkRecorder x0 x1 x2 x3 x4 (f x5) x6 x7 x8 x9.
+Definition upd_c_quiet (f : nat -> nat) (r : Recorder) : Recorder :=
+  let 'mkRecorder x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 := r in mkRecorder x0 x1 x2 x3 x4 x5 (f x6) x7 x8 x9.
+Definition upd_c_insts (f : list RecInst -> list RecInst) (r : Recorder) : Recorder :=
+  let 'mkRecorder x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 := r in mkRecorder x0 x1 x2 x3 x4 x5 x6 (f x7) x8 x9.
+Definition upd_c_given (f : list (ViewId * (nat * (nat * nat))) -> list (ViewId * (nat * (nat * nat)))) (r : Recorder) : Recorder :=
+  let 'mkRecorder x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 := r in mkRecorder x0 x1 x2 x3 x4 x5 x6 x7 (f x8) x9.
+Definition upd_c_log (f : string -> string) (r : Recorder) : Recorder :=
+  let 'mkRecorder x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 := r in mkRecorder x0 x1 x2 x3 x4 x5 x6 x7 x8 (f x9).
+Definition set_c_on (x : bool) : Recorder -> Recorder := upd_c_on (fun _ => x).
+Definition set_c_depth (x : nat) : Recorder -> Recorder := upd_c_depth (fun _ => x).
+Definition set_c_full (x : bool) : Recorder -> Recorder := upd_c_full (fun _ => x).
+Definition set_c_nodes (x : arr RecNode) : Recorder -> Recorder := upd_c_nodes (fun _ => x).
+Definition set_c_closed (x : option nat) : Recorder -> Recorder := upd_c_closed (fun _ => x).
+Definition set_c_instDepth (x : nat) : Recorder -> Recorder := upd_c_instDepth (fun _ => x).
+Definition set_c_quiet (x : nat) : Recorder -> Recorder := upd_c_quiet (fun _ => x).
+Definition set_c_insts (x : list RecInst) : Recorder -> Recorder := upd_c_insts (fun _ => x).
+Definition set_c_given (x : list (ViewId * (nat * (nat * nat)))) : Recorder -> Recorder := upd_c_given (fun _ => x).
+Definition set_c_log (x : string) : Recorder -> Recorder := upd_c_log (fun _ => x).
 
 Record State := mkState {
   s_uid : nat;
@@ -502,52 +627,55 @@ Record State := mkState {
   s_ticks : nat;
   s_flushes : nat;
   s_host : Host;
-  s_gas : nat  (** bound for recursion whose end is not proved *)
+  s_gas : nat;  (** bound for recursion whose end is not proved *)
+  s_rec : Recorder
 }.
 Definition upd_s_uid (f : nat -> nat) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState (f x0) x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState (f x0) x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_attrs (f : arr OpAttr -> arr OpAttr) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 (f x1) x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 (f x1) x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_terms (f : arr TermData -> arr TermData) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 (f x2) x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 (f x2) x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_subs (f : arr (list TermId) -> arr (list TermId)) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 (f x3) x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 (f x3) x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_mods (f : arr ModData -> arr ModData) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 (f x4) x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 (f x4) x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_views (f : arr ViewData -> arr ViewData) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 (f x5) x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 (f x5) x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_pools (f : arr (list Op) -> arr (list Op)) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 (f x6) x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 (f x6) x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_envs (f : arr (list (MName * ModId)) -> arr (list (MName * ModId))) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 (f x7) x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 (f x7) x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_st (f : Statics -> Statics) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 (f x8) x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 (f x8) x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_builtin (f : Builtin -> Builtin) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 (f x9) x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 (f x9) x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_pool (f : list (MName * ModId) -> list (MName * ModId)) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 (f x10) x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 (f x10) x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_out (f : list string -> list string) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 (f x11) x12 x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 (f x11) x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_cache (f : SM.t TermId -> SM.t TermId) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 (f x12) x13 x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 (f x12) x13 x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_cacheSize (f : nat -> nat) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 (f x13) x14 x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 (f x13) x14 x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_steps (f : list (string * string) -> list (string * string)) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 (f x14) x15 x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 (f x14) x15 x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_src (f : Src -> Src) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 (f x15) x16 x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 (f x15) x16 x17 x18 x19 x20 x21 x22.
 Definition upd_s_sess (f : Session -> Session) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 (f x16) x17 x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 (f x16) x17 x18 x19 x20 x21 x22.
 Definition upd_s_lines (f : nat -> nat) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 (f x17) x18 x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 (f x17) x18 x19 x20 x21 x22.
 Definition upd_s_ticks (f : nat -> nat) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 (f x18) x19 x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 (f x18) x19 x20 x21 x22.
 Definition upd_s_flushes (f : nat -> nat) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 (f x19) x20 x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 (f x19) x20 x21 x22.
 Definition upd_s_host (f : Host -> Host) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 (f x20) x21.
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 (f x20) x21 x22.
 Definition upd_s_gas (f : nat -> nat) (r : State) : State :=
-  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 (f x21).
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 (f x21) x22.
+Definition upd_s_rec (f : Recorder -> Recorder) (r : State) : State :=
+  let 'mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 x22 := r in mkState x0 x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16 x17 x18 x19 x20 x21 (f x22).
 Definition set_s_uid (x : nat) : State -> State := upd_s_uid (fun _ => x).
 Definition set_s_attrs (x : arr OpAttr) : State -> State := upd_s_attrs (fun _ => x).
 Definition set_s_terms (x : arr TermData) : State -> State := upd_s_terms (fun _ => x).
@@ -570,10 +698,11 @@ Definition set_s_ticks (x : nat) : State -> State := upd_s_ticks (fun _ => x).
 Definition set_s_flushes (x : nat) : State -> State := upd_s_flushes (fun _ => x).
 Definition set_s_host (x : Host) : State -> State := upd_s_host (fun _ => x).
 Definition set_s_gas (x : nat) : State -> State := upd_s_gas (fun _ => x).
+Definition set_s_rec (x : Recorder) : State -> State := upd_s_rec (fun _ => x).
 
 #[global] Instance inh_attr : Inh OpAttr :=
   mkAttr false false false None None 0%Z true None None "".
-#[global] Instance inh_eqn : Inh Equation := mkEqn 0 0 0 None "" None.
+#[global] Instance inh_eqn : Inh Equation := mkEqn 0 0 0 None "" None "" 0.
 #[global] Instance inh_term : Inh TermData :=
   mkTerm (HOp inh) 0 [] inh None false false false false None None false false.
 #[global] Instance inh_mod : Inh ModData :=
@@ -581,16 +710,19 @@ Definition set_s_gas (x : nat) : State -> State := upd_s_gas (fun _ => x).
     [] [] [] None [].
 #[global] Instance inh_view : Inh ViewData :=
   mkView false "" None 0 0 0 0 [] [] [] [] true [] [] [] [].
-#[global] Instance inh_token : Inh Token := mkToken Kw "" 1 0 0 0.
+#[global] Instance inh_token : Inh Token := mkToken Kw "" 1 0 0 0 0 0.
 Definition new_src (text : string) (file more : bool) : Src :=
   mkSrc text 0 1 0 more arr_empty 0 file.
 Definition new_session : Session :=
-  mkSession None None None None [] [] [] true false true 0%Z false ".".
+  mkSession None None None None [] [] [] true false true 0%Z false "." true.
+
+Definition rec_limit : nat := 400.
+Definition new_recorder (on : bool) : Recorder := mkRecorder on 0 false arr_empty None 0 0 [] [] "".
 
 Definition init_state (h : Host) (gas maxDepth : nat) (dir : string) : State :=
   mkState 0 arr_empty arr_empty (arr_push arr_empty []) arr_empty arr_empty arr_empty arr_empty
-    (mkStatics false false false true 0 false maxDepth) (mkBuiltin 0 (SM.empty _) (SM.empty _))
-    [] [] (SM.empty _) 0 [] (new_src "" false true) (set_n_dir dir new_session) 0 0 0 h gas.
+    (mkStatics false false false true 0 false maxDepth 0 0) (mkBuiltin 0 (SM.empty _) (SM.empty _))
+    [] [] (SM.empty _) 0 [] (new_src "" false true) (set_n_dir dir new_session) 0 0 0 h gas (new_recorder false).
 
 (** * The monad
 
@@ -706,6 +838,8 @@ Definition repeatM {B C} (f : B -> M (Step B C)) (b : B) : M C := gassed (fun n 
 Definition newUid : M nat := fun s => Ok (s_uid s) (upd_s_uid S s).
 Definition modSt (f : Statics -> Statics) : M unit := modify (upd_s_st f).
 Definition getSt : M Statics := gets s_st.
+Definition modRec (f : Recorder -> Recorder) : M unit := modify (upd_s_rec f).
+Definition recording : M bool := gets (fun s => c_on (s_rec s)).
 Definition getBI : M Builtin := gets s_builtin.
 
 Definition getAttr (o : Op) : M OpAttr := gets (fun s => arr_getd (s_attrs s) (o_uid o)).
@@ -745,12 +879,13 @@ Definition setKid (t : TermId) (i : nat) (k : TermId) : M unit :=
 
 Definition getPool (i : nat) : M (list Op) := gets (fun s => arr_getd (s_pools s) i).
 
-(** Output is collected, and printed after each command. *)
+(** Output is collected, and printed after each command; the browser version
+    takes it from here. *)
 Definition put (x : string) : M unit := modify (upd_s_out (cons x)).
 Definition putLn (x : string) : M unit := put x ;; put nl.
 Definition flush : M unit :=
   modify (fun s =>
-    if is_nil (s_out s) then s else
+    if is_nil (s_out s) || c_on (s_rec s) then s else
     set_s_out [] (set_s_flushes (h_emit (s_host s) (s_flushes s) (cat (rev (s_out s)))) s)).
 
 Definition now : M Z :=

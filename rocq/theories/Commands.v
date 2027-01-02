@@ -248,7 +248,18 @@ Definition credCommand : M unit :=
       modS (set_n_cobasisUpdated false)) ;;
     flush ;;
     let* t2 := now in
-    let* ok := behavioralReduce m ks!!0 ks!!1 (n_trace s) in
+    let* on := recording in
+    let* ok :=
+      if (on : bool) then
+        (* the trace goes to the recorder as well, or only there *)
+        let* before := gets s_out in
+        modify (set_s_out []) ;;
+        let* ok := behavioralReduce m ks!!0 ks!!1 true in
+        let* log := gets s_out in
+        modify (set_s_out (if n_trace s then log ++ before else before)) ;;
+        modRec (set_c_log (cat (rev log))) ;;
+        ret ok
+      else behavioralReduce m ks!!0 ks!!1 (n_trace s) in
     putLn (if (ok : bool) then "result: true" else "result: false") ;;
     let* t3 := now in
     putLn (cat ["c-rewrite time: "; ms t2 t3; "     parse time: "; ms t0 t1]))
@@ -634,6 +645,7 @@ Section Batch.
   Definition inCommand : M unit :=
     let* n := nameTok in
     let* s := getS in
+    when (negb (n_files s)) (err ["""in"" is not available here: there are no files to read"]) ;;
     let* h := gets s_host in
     let base := path_in (n_dir s) n in
     match find (fun p => is_some (snd p)) (map (fun x => (base ^^ x, h_read h (base ^^ x))) [""; ".bob"; ".obj"]) with

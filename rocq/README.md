@@ -21,7 +21,12 @@ cd rocq
 make                                  # _build/bobj
 ./_build/bobj ../demos/view/ind.bob   # then reads commands; `q` leaves
 make test                             # needs Java
+make web                              # _build/web, for browsers and Node
 ```
+
+`make web` compiles the same extracted program to WebAssembly for the live
+editor in `../web/`. It also needs `wasm_of_ocaml` (developed with 6.5.0),
+Binaryen, Node and, once, the network for Zarith's WebAssembly functions.
 
 ## Results
 
@@ -36,7 +41,7 @@ the order of a hash table, which changes from one run of Java to the next.
 For these the test only checks that the words of the output are the same.
 The output is the same as that of the Lean port for all 66 files.
 
-All 66 files take about 13 seconds in total here and about 4 in the Lean
+All 66 files take about 12 seconds in total here and about 4 in the Lean
 port, one after the other. The state is made of persistent trees instead of
 mutable arrays, which is part of the difference.
 
@@ -67,7 +72,8 @@ with Java is tested, not proved.
 
 Trusted for the program: Rocq's extraction, the replacements in
 `theories/Extract.v` (`nat` as `int`, strings, lists), the OCaml compiler,
-and `bin/`.
+and `bin/`. For the browser version also `wasm_of_ocaml`, Binaryen, the
+WebAssembly functions for Zarith, and `web/`.
 
 ## Files
 
@@ -84,9 +90,11 @@ and `bin/`.
 | `Module.v`, `Builtin.v`, `View.v` | modules, `BOOL`, `NAT`, ...; views and instances |
 | `Cred.v` | circular coinductive rewriting |
 | `Lexer.v`, `Syntax.v`, `Commands.v` | tokens, declarations, commands |
+| `Web.v` | the browser version: a document, item by item, as JSON |
 | `Laws.v` | theorems |
 | `Extract.v` | extraction to OCaml |
 | `bin/` | files, standard input, clock, `exp`, `log`, `sin`, `cos`, `atan` |
+| `web/` | the same program for JavaScript: glue, loader, build |
 
 `Host` is how the interpreter gets at files, input, output and the clock.
 These are functions, with counters in the state, so the model assumes that
@@ -97,5 +105,4 @@ a file does not change during a run.
 The same as in the Lean port: a cobasis declared by the user,
 `set cobasis of`, `cases`, `cred with`, `cred` with a condition or several
 goals, products of modules (`||`, `nTUPLE`), `morph`, `use` and
-`do restore`. What only the browser version needs (the recorder behind the
-inspectors) is left out too.
+`do restore`.

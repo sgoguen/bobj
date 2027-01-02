@@ -16,5 +16,6 @@ theories/Cred.v
 theories/Lexer.v
 theories/Syntax.v
 theories/Commands.v
+theories/Web.v
 theories/Laws.v
 theories/Extract.v

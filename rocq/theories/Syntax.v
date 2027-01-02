@@ -25,7 +25,7 @@ Definition peekN (n : nat) : M Token := repeatM (fun _ : unit =>
   | None =>
       let last := if size =? 0 then None else arr_get (r_toks r) (size - 1) in
       match last with
-      | Some (mkToken Eof _ _ _ _ _ as t) => ret (Done t)
+      | Some (mkToken Eof _ _ _ _ _ _ _ as t) => ret (Done t)
       | _ => let* t := lex in modSrc (upd_r_toks (fun a => arr_push a t)) ;; ret (Next tt)
       end
   end) tt.
@@ -439,6 +439,13 @@ Definition renameElt (base : MName) (m : ModId) : M (ModId * renaming) :=
     let* m := replaceOperation m base o n in
     ret (m, r ++ [((o_key o, o_key n), (o_name o, o_name n))])) (m, []) ops.
 
+(** For the browser version: all that is in the view now was written down. *)
+Definition noteGiven (v : ViewId) : M unit :=
+  let* on := recording in
+  when on (
+    let* d := getView v in
+    modRec (upd_c_given (cons (v, (length (v_sortMap d), (length (v_opMap d), length (v_trans d))))))).
+
 Section ModExpr.
   Variable modExpr : option ModId -> M ModId.
 
@@ -593,6 +600,7 @@ Section ModExpr.
     expect1 "is" ;;
     let* v := newView "" source target in
     viewBody v true ;;
+    noteGiven v ;;
     let* t := expect ["end"; "endv"; "weiv"; "endview"] in
     located (validate v) (ret (at_pos t)) ;;
     setView target v ;;
@@ -901,6 +909,7 @@ Definition viewDecl : M ViewId :=
   let* v := newView (k_image t) source target in
   when (is_some pm) (modView v (set_v_main pm)) ;;
   viewBody modExpr v false ;;
+  noteGiven v ;;
   located (
     match views with
     | Some l => modView v (set_v_views l) ;; recordView v
@@ -1103,7 +1112,7 @@ Definition letDecl (m : ModId) : M unit :=
     let* s := getMod m in
     let* c := mkT s o [] in
     let* e := newEqn c x None "" in
-    addEquation m e ;;
+    addEquation m (at_home (nm_str mn) (k_line u) e) ;;
     echo (ret (cat ["let "; k_image t; " = "; st])))
     (fun e =>
       if is_fatal e then throw e else
@@ -1172,7 +1181,7 @@ Definition equationDecl (m : ModId) : M unit :=
              else fmap Some (parsePart "the condition of equation" line whole (parseIn m cond)) in
   let* mn := modName m in
   let* e := newEqn lt rt ct (nm_str mn) in
-  let e := set_e_name name e in
+  let e := at_home (nm_str mn) line (set_e_name name e) in
   let warn (sp msg : string) : M unit :=
     sep ;;
     putLn (cat ["Warning at line "; show_nat line; ":"; sp; nl; msg; "The equation will be ignored for rewriting."]) ;;
@@ -1232,7 +1241,8 @@ Definition membershipDecl (m : ModId) : M unit :=
               mkT s o [x]
             else ret x in
           let* e := newEqn lhs rhs c "" in
-          addEquation m e)) ;;
+          let* mn := modName m in
+          addEquation m (at_home (nm_str mn) (k_line t) e))) ;;
       expect1 "."
   end.
 

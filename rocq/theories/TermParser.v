@@ -465,7 +465,7 @@ Section Parse.
         else
           let* cell := readCell (fun a b => arr_getd tab (a * n + b)) i e in
           ret (arr_set tab (i * n + e) cell)) tab (seq 0 (n - len)))
-      (arr_of_list (repeat [] (n * n))) (seq 0 n) in
+      (arr_fill (n * n) [] arr_empty) (seq 0 n) in
     ret (arr_getd tab (n - 1)).
 
   Definition unknown_toks : string :=

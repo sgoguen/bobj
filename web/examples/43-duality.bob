@@ -94,7 +94,7 @@ cred add(S, same 0) == S .
   With "cred" the rule is built into BOBJ. It chooses the observations, keeps
   the claim as a hypothesis, and only uses it in the permitted way. Goguen,
   Lin and Rosu have proved on paper that this is correct. Nobody has proved
-  that this program follows the paper, neither in Java nor in Lean. As with
+  that this program follows the paper, neither in Java nor in Rocq. As with
   any program, its answers are as good as its code and its tests.
 )***
 

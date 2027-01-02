@@ -606,7 +606,12 @@ Definition eqnEq (a b : Equation) : M bool :=
 Definition hasEqn (l : list Equation) (e : Equation) : M bool := anyM (fun x => eqnEq x e) l.
 
 Definition newEqn (left right : TermId) (cond : option TermId) (info : string) : M Equation :=
-  let* u := newUid in ret (mkEqn (S u) left right cond info None).
+  let* u := newUid in ret (mkEqn (S u) left right cond info None "" 0).
+
+(** Where an equation was written. *)
+Definition at_home (home : string) (line : nat) (e : Equation) : Equation :=
+  set_e_home home (set_e_line line e).
+Definition home_of (e : Equation) : Equation -> Equation := at_home (e_home e) (e_line e).
 
 (** A new equation with name and information of [e]; the condition is
     changed last. *)
@@ -615,4 +620,4 @@ Definition eqn_mapM (f : TermId -> M TermId) (e : Equation) : M Equation :=
   let* r := f (e_right e) in
   let* c := omapM f (e_cond e) in
   let* x := newEqn l r c (e_info e) in
-  ret (set_e_name (e_name e) x).
+  ret (home_of e (set_e_name (e_name e) x)).

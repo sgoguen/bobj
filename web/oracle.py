@@ -6,21 +6,21 @@
 Every item of a lesson (a module, a view, a command) becomes a file of its
 own, with empty lines in front so that line numbers stay the same, and one
 Java session reads them in turn. So an error ends only the item that has it.
-Needs ../target/bobj-0.9.jar and a built ../lean/.lake/build/bin/webtest,
-which only tells where the items begin and end.
+Needs ../target/bobj-0.9.jar, and the engine that build.sh makes, which only
+tells where the items begin and end.
 """
 import json, os, re, select, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 JAR = os.path.join(HERE, '../target/bobj-0.9.jar')
-SPLIT = os.path.join(HERE, '../lean/.lake/build/bin/webtest')
+SPLIT = ['node', os.path.join(HERE, 'cli.cjs'), '--json']
 PROMPT = b'BOBJ> '
 
 
 def record(path):
     text = open(path, encoding='utf-8').read()
-    items = [json.loads(l) for l in subprocess.run([SPLIT, path], capture_output=True, text=True, check=True).stdout.splitlines()]
+    items = [json.loads(l) for l in subprocess.run([*SPLIT, path], capture_output=True, text=True).stdout.splitlines()]
     out = []
     with tempfile.TemporaryDirectory() as d:
         java = subprocess.Popen(['java', '-Xss256m', '-jar', JAR], cwd=d, stdin=subprocess.PIPE,

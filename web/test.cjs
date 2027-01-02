@@ -25,12 +25,11 @@ process.on("unhandledRejection", (e) => { console.error(String(e?.stack || e)); 
 
 (async () => {
   const M = await require("./dist/engine/bobj.js")({ wasmBinary: fs.readFileSync(here("dist/engine/bobj.wasm")) });
-  const source = (t) => M.ccall("w_source", "number", ["string"], [t]);
-  const rest = () => { const a = []; for (let s; (s = M.ccall("w_step", "string", [], [])); ) a.push(s); return a; };
+  const source = (t) => M.source(t);
+  const rest = () => { const a = []; for (let s; (s = M.step()); ) a.push(s); return a; };
   // but for times and generated names
   const plain = (a) => a.join("\n").replace(/\d+ms/g, "ms").replace(/\bM\d+\b/g, "M");
-  M.ccall("w_load", "number", [], []);
-  if (!M.ccall("w_start", "number", ["number", "number"], [380, 300000])) throw new Error("no start");
+  M.start(380, 300000);
   let failed = 0, total = 0;
   for (const f of files) {
     const t0 = Date.now(), problems = [], lines = f.text.split("\n");
