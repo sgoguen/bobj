@@ -1,8 +1,8 @@
 # BOBJ live editor
 
 A browser editor for BOBJ with live output beside the code, and a course for
-programmers who have never met algebraic specification. It runs the Lean 4
-version of BOBJ in `../lean`, compiled to WebAssembly, so nothing is sent to a
+programmers who have never met algebraic specification. It runs the Rocq
+version of BOBJ in `../rocq`, compiled to WebAssembly, so nothing is sent to a
 server.
 
     web/build.sh          # writes web/dist, a static site
@@ -51,13 +51,14 @@ item of each lesson. After changing a lesson, record them again:
 `red` rewrites with the given equations. A proof score is a script of such
 reductions, and the argument why they are enough is in the comments, or in a
 module like `SCHEME`. BOBJ does not check that argument. That the interpreter
-is written in Lean changes nothing about it: Lean is the programming language
-here, and its kernel has not checked the interpreter or any proof in the
-lessons. Lesson 30 is about this difference.
+is written in Rocq changes nothing about it. Rocq is the programming language
+here. It has checked that the interpreter always ends, and a few facts about its
+data structures, listed in `../rocq/README.md`. It has not checked matching,
+rewriting, `cred` or any proof in the lessons. Lesson 30 is about this difference.
 
 ## At the command line
 
-The same WebAssembly runs in Node, without Lean or a browser:
+The same WebAssembly runs in Node, version 22 or newer, without Rocq or a browser:
 
     curl -sSfL https://github.com/sgoguen/bobj/releases/download/cli-latest/bobj-cli.tar.gz | tar xz
     node bobj-cli/bobj.cjs file.bob          # or standard input
@@ -66,22 +67,19 @@ The same WebAssembly runs in Node, without Lean or a browser:
 The status is 0 when all went well, 1 when BOBJ reported an error and 2 when it
 could not run. The workflow replaces this release with every build of `master`.
 Here, `web/pack.sh` makes the archive after `web/build.sh`, and
-`web/cli-test.sh` tries it. The limits below hold here too; the native program
-in `../lean` nests deeper.
+`web/cli-test.sh` tries it. The limits below hold here too, but
+`--depth` and `--rewrites` change them.
 
 ## Building
 
-It needs Lean, at the version in `lean/lean-toolchain`, Emscripten 4.0.9 or
-near it, Node with npm, Python 3 and git. The first build compiles the parts of
-Lean's core library and runtime that are used, which takes several minutes.
-Intermediate files go to `web/.work`, or to `$BOBJ_WEB_WORK`.
+It needs Rocq 9 with its standard library, OCaml, `ocamlfind`, `zarith`,
+`wasm_of_ocaml` 6.5, Binaryen, Node with npm, and Python 3. The workflow below
+gets all of them from Debian. A build takes about two minutes.
 
 | File | Contents |
 |------|----------|
-| `../lean/Bobj/Web.lean` | entry points: load a document, run the next item, return JSON |
-| `glue.c` | C functions that JavaScript calls |
-| `lean-runtime.patch`, `uv_stub.h` | small changes that let Lean's runtime build without libuv and threads, and on 32 bits |
-| `modules.py` | lists the core modules to compile |
+| `../rocq/theories/Web.v` | entry points: load a document, run the next item, return JSON |
+| `../rocq/web/` | compiles it to WebAssembly, with the function that JavaScript calls |
 | `library.py` | packs the lessons into `library.json` |
 | `oracle.py` | records the answers of the Java version |
 | `cli.cjs`, `pack.sh`, `cli-test.sh` | the command line version, its archive and its test |
@@ -94,6 +92,7 @@ Actions" once.
 
 ## Limits
 
-What the Lean version leaves out is listed in `../lean/README.md`. In the
-browser, reductions may nest 380 deep and use 300,000 rewrites, since browsers
-give WebAssembly a small stack. `in FILE` is not available.
+What the Rocq version leaves out is listed in `../rocq/README.md`. In the
+browser, reductions may nest 380 deep and a command may do 300,000 rewrites.
+The browser must know garbage collection in WebAssembly: Chrome 119, Firefox 122
+or Safari 18.2, or newer. `in FILE` is not available.

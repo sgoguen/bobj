@@ -106,8 +106,8 @@ close
   - A formally verified proof: a proof checked in every detail, rule and
     all, by a small trusted program, as in Lean, Rocq or Isabelle.
 
-  This page runs a BOBJ that is written in Lean. That does not turn proof
-  scores into Lean proofs. Lean was used here as a programming language. It
+  This page runs a BOBJ that is written in Rocq. That does not turn proof
+  scores into Rocq proofs. Rocq was used here as a programming language. It
   has not checked the interpreter against a specification, and it has not
   checked any argument in these lessons.
 )***

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* BOBJ at the command line, from the WebAssembly build. Needs only Node.
+/* BOBJ at the command line, from the WebAssembly build. Needs only Node, version 22 or newer.
 
      node bobj.cjs [--json] [--depth N] [--rewrites N] [FILE ...]
 
@@ -13,7 +13,7 @@ const fs = require("fs"), path = require("path");
 const usage = `usage: node bobj.cjs [--json] [--depth N] [--rewrites N] [FILE ...]
 Runs BOBJ files, or standard input, and prints what BOBJ answers.
   --json        one line of JSON for each item, with the steps of reductions
-  --depth N     how deep reductions may nest (380; more may exhaust the stack)
+  --depth N     how deep reductions may nest (380)
   --rewrites N  how many rewrites a command may do (300000)
 Status: 0 all went well, 1 BOBJ reported an error, 2 it could not run.`;
 
@@ -38,14 +38,14 @@ const find = (...places) => places.map((p) => path.join(__dirname, p)).find((p) 
 
 (async () => {
   const engine = find("bobj.js", "dist/engine/bobj.js"), Output = require(find("output.js", "site/output.js"));
-  const M = await require(engine)({ wasmBinary: fs.readFileSync(path.join(path.dirname(engine), "bobj.wasm")), print() {}, printErr() {} });
-  if (!M.ccall("w_load", "number", [], []) || !M.ccall("w_start", "number", ["number", "number"], [opt.depth, opt.rewrites])) die("the interpreter did not start");
+  const M = await require(engine)({ wasmBinary: fs.readFileSync(path.join(path.dirname(engine), "bobj.wasm")) });
+  M.start(opt.depth, opt.rewrites);
   let status = 0;
   for (const f of files) {
     let text;
     try { text = fs.readFileSync(f === "-" ? 0 : f, "utf8"); } catch (e) { die(e.message); }
-    if (M.ccall("w_source", "number", ["string"], [text]) < 0) die("the document could not be read");
-    for (let s; (s = M.ccall("w_step", "string", [], [])); ) {
+    M.source(text);
+    for (let s; (s = M.step()); ) {
       let item;
       try { item = JSON.parse(s); } catch { die(s); }
       const errors = Output.parse(item).errors;

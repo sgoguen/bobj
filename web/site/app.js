@@ -390,6 +390,8 @@ async function bytes(url, label) {
     for (const g of groups) for (const f of g.files) { library.set(f.name, f.text); title.set(f.name, f.title); }
     const wanted = decodeURIComponent(location.hash.slice(1)), last = store.get("file");
     openFile(known(wanted) ? wanted : last && known(last) ? last : "01-sorts");
+    // The interpreter needs garbage collected objects in WebAssembly.
+    if (!WebAssembly.validate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 3, 1, 95, 0]))) return status("BOBJ needs a newer browser: Chrome 119, Firefox 122 or Safari 18.2");
     status("Loading BOBJ…");
     wasm = await bytes("engine/bobj.wasm", "Loading BOBJ…");
     status("Starting…"); boot(); run();

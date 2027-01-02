@@ -1,0 +1,21 @@
+-Q theories Bobj
+theories/Util.v
+theories/Names.v
+theories/Float.v
+theories/State.v
+theories/Signature.v
+theories/Term.v
+theories/Simplify.v
+theories/Engine.v
+theories/Apply.v
+theories/TermParser.v
+theories/Module.v
+theories/Builtin.v
+theories/View.v
+theories/Cred.v
+theories/Lexer.v
+theories/Syntax.v
+theories/Commands.v
+theories/Web.v
+theories/Laws.v
+theories/Extract.v

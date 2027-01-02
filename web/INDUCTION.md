@@ -1,5 +1,8 @@
 # The induction scheme in Java BOBJ and in the Lean version
 
+The page now runs the Rocq version, which prints the same text as the Lean
+version for everything described here.
+
 `lean/tests/extra/induction.bob`, lesson 35 (`examples/35-sum-proof.bob`) and
 lesson 35a, which is the text of the paper,
 hold the scheme with `NIND`, `TERM`, `GOAL`, `SCHEME`, `NINDV`, `SUMV` and

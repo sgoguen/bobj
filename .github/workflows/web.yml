@@ -6,9 +6,9 @@ name: BOBJ live editor
 on:
   push:
     branches: [master]
-    paths: ['lean/**', 'web/**', '.github/workflows/web.yml']
+    paths: ['rocq/**', 'web/**', '.github/workflows/web.yml']
   pull_request:
-    paths: ['lean/**', 'web/**', '.github/workflows/web.yml']
+    paths: ['rocq/**', 'web/**', '.github/workflows/web.yml']
   workflow_dispatch:
 
 permissions:
@@ -18,31 +18,26 @@ concurrency:
   group: bobj-web-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  EMSDK_VERSION: 4.0.9
-
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
+    container: debian:sid
     steps:
+      - name: Install Rocq, OCaml and the WebAssembly tools
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            bash ca-certificates curl git make python3 coq libcoq-stdlib ocaml \
+            ocaml-findlib libzarith-ocaml-dev js-of-ocaml binaryen
+          rocq c -v
+          wasm_of_ocaml --version
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install Lean and Emscripten
-        run: |
-          version=$(sed 's/.*://' lean/lean-toolchain)
-          mkdir -p "$RUNNER_TEMP/lean"
-          curl -sSfL "https://github.com/leanprover/lean4/releases/download/$version/lean-${version#v}-linux.tar.zst" |
-            tar --zstd -x -C "$RUNNER_TEMP/lean" --strip-components=1
-          echo "$RUNNER_TEMP/lean/bin" >> "$GITHUB_PATH"
-          git clone -q --depth 1 https://github.com/emscripten-core/emsdk "$RUNNER_TEMP/emsdk"
-          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION"
-          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION"
-          echo "$RUNNER_TEMP/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
       - name: Build
         run: web/build.sh
       - name: Run every lesson
